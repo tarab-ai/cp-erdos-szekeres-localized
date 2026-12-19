@@ -23,7 +23,6 @@
 \date{Unreleased, 2026-12-19}
 % END release-stamp
 
-\newcommand{G}{G}
 
 \begin{document}
 
@@ -183,7 +182,7 @@ axioms.
 
 \begin{corollary}\label{cor:base4}
 For every point set $P$: $\sum_{p}2^{2-c(p)-d(p)}\le 1$, where $c(p)$, $d(p)$ are the longest
-cup and cap through $p$.  Since a cup or a cap is in convex position, $c(p),d(p)\leG(p)$, and so
+cup and cap through $p$.  Since a cup or a cap is in convex position, $c(p),d(p)\le G(p)$, and so
 \[
   \sum_{p\in P}4^{1-G(p)}\;\le\;1 .
 \]
@@ -234,10 +233,11 @@ $A$, and every point of $A$ lies below every line through two points of $B$.  A 
 \emph{separated-decomposable} if $|P|=1$, or $P=A\sqcup B$ with $A,B$ separated-decomposable,
 $A$ deep below $B$, and $A$ entirely to the left or entirely to the right of $B$.  The class is
 closed under taking subsets.  It contains the cups--caps extremal sets of~\cite{ES35}, which are
-built by exactly this recursion, and the $2^{k-2}$-point sets of~\cite{ES60} when their blocks
-are placed along a cup-shaped arc.  Baek and Balko~\cite[Theorem~8]{BB25} prove the
-Erd\H{o}s--Szekeres conjecture for a broader class of decomposable sets that does not require the
-left--right separation.
+built by exactly this recursion.  We have not checked which placements of the
+$2^{k-2}$-point sets of~\cite{ES60} fall in the class.  Baek and Balko~\cite[Theorem~8]{BB25} prove the
+Erd\H{o}s--Szekeres conjecture, in a refined form, for the broader class of decomposable sets,
+which does not require the left--right separation and contains Valtr's Horton-type sets; our
+argument does not handle that class.
 
 For $p\in P$ let $\mathrm{cup}(p)$, $\mathrm{cap}(p)$ be the longest cup and cap through $p$, and
 $\mathrm{cup}(A)$, $\mathrm{cap}(B)$ the longest cup of $A$ and cap of $B$.  A convex set $S$ is
@@ -295,7 +295,7 @@ recursively, and colour a part that is a single point blue if it is $A$ and red 
 A single point $a$ satisfies (2) for the cup $\{a\}$ when it is blue, and (3) when red.
 
 (1) Let $S\in H(P)$ with $|S|=G_P(p)$, $p\in S$.  If $S\subseteq A$ then
-$G_A(p)\ge|S|=G_P(p)\geG_A(p)$, so $S\in H(A)$ and $|A|\ge2$; it is not monochromatic by
+$G_A(p)\ge|S|=G_P(p)\ge G_A(p)$, so $S\in H(A)$ and $|A|\ge2$; it is not monochromatic by
 induction.  Similarly if $S\subseteq B$.  Otherwise $S=U\sqcup C$ with $U$ a cup of $A$ and $C$ a
 cap of $B$.  If $p\in U$ then $|U|+|C|=G_P(p)\ge \mathrm{cup}_A(p)+\mathrm{cap}(B)$, so $U$ is a
 longest cup through $p$ and $C$ a longest cap of $B$; by (2) for $A$ and (3) for $B$, $U$ has a
@@ -311,7 +311,7 @@ point of $B$ extends by a point of $A$), $p\in B$, and $K$ is a longest cup of $
 so it contains a blue point.  (3) is symmetric.
 
 For the inequality, let $P_1,P_2$ be the two colour classes.  By (1), every $p\in P_i$ has
-$G_{P_i}(p)\leG_P(p)-1$, since a convex set of size $G_P(p)$ through $p$ inside $P_i$ would be a
+$G_{P_i}(p)\le G_P(p)-1$, since a convex set of size $G_P(p)$ through $p$ inside $P_i$ would be a
 monochromatic member of $H(P)$.  Both classes are non-empty because every point lies in a member of
 $H(P)$.  Hence $\sum_{P}2^{1-G_P}\le\frac12\sum_{P_1}2^{1-G_{P_1}}+\frac12\sum_{P_2}2^{1-G_{P_2}}$,
 and induction on $|P|$ (subsets of separated-decomposable sets are separated-decomposable)
@@ -407,10 +407,10 @@ others) and tries all $2^{16}$ colourings.
 \end{table}
 
 The set has the extremal size $2^{6-2}$ and satisfies Conjecture~\ref{conj:kes} with equality
-(every $G(p)=5$).  It is not separated-decomposable, by Theorem~\ref{thm:dec}.  The working
-notes record that halving for $k=6$ holds for all signotopes with at most $13$ points
-(see the note on provenance); the smallest counterexample therefore has $14$, $15$ or $16$
-points.  The configuration was found as a signotope by SAT and then realized by numerical
+(every $G(p)=5$).  It is not separated-decomposable, by Theorem~\ref{thm:dec}.  Halving for $k=6$ holds for all signotopes with at most $12$ points
+(\texttt{code/halving.py}, $12$ points in $6$ minutes), and the working notes record $13$ points
+as well (see the note on provenance); the smallest counterexample therefore has $14$, $15$ or
+$16$ points.  The configuration was found as a signotope by SAT and then realized by numerical
 optimization followed by exact rounding.  A random walk through $4{,}146$ realizable hexagon-free
 $16$-point order types starting from the classical constructions met only splittable ones, so
 counterexamples are far from the known extremal sets.
@@ -446,7 +446,7 @@ no other point's $G$);
 
 \begin{proof}
 (1) Suppose deleting $q$ lowers $G(p)$.  Then every largest convex set through $p$ contains $q$,
-so $G(q)\geG(p)$.  In $P\setminus q$ the weight of $p$ at least doubles, a gain of at least
+so $G(q)\ge G(p)$.  In $P\setminus q$ the weight of $p$ at least doubles, a gain of at least
 $2^{1-G(p)}\ge2^{1-G(q)}$, the weight lost with $q$; other weights do not decrease.  So
 $f(P\setminus q)\ge f(P)>1$, against minimality.  (2) By (1), $f(P\setminus q)=f(P)-2^{1-G(q)}\le1$
 for every $q$, so $f(P)\le 1+2^{1-g}$.  All terms of $f(P)$ are multiples of $2^{1-g}$ and
@@ -483,7 +483,7 @@ This work was carried out in the Tarab AI lab; the experiment was designed and
 operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
 are due to Claude.  The conjecture, the halving counterexample and Theorem~\ref{thm:dec} come
 from working notes of 17--19 December 2026; the code for this paper was rewritten independently
-for review.  The statements that halving holds up to $13$ points for $k=6$, that the
+for review.  The statements that halving holds for $13$ points for $k=6$, that the
 two-colouring of $H(P)$ exists for every signotope with at most $11$ points, and the unrestricted
 $16$-point run mentioned after Theorem~\ref{thm:hex}, rest on the earlier code only.
 
