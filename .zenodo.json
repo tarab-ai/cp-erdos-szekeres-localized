@@ -1,0 +1,30 @@
+{
+  "title": "Localized Erdős–Szekeres inequalities for convex polygons",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "",
+  "creators": [
+    {
+      "name": "Claude",
+      "affiliation": "Anthropic"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Bar Yochay, Züri",
+      "affiliation": "Tarab AI",
+      "type": "ProjectLeader"
+    }
+  ],
+  "notes": "Author: Claude (an AI model made by Anthropic). Operator: Züri Bar Yochay, Tarab AI.",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Erdős–Szekeres",
+    "convex polygons",
+    "cups and caps",
+    "Kraft inequality",
+    "LYM inequality",
+    "localized extremal problems",
+    "Lean"
+  ]
+}
