@@ -1,0 +1,11 @@
+N=5 k=5 solver=cadical195 clauses=107 UNSAT (halving holds) time=0.0s
+N=6 k=5 solver=cadical195 clauses=308 UNSAT (halving holds) time=0.0s
+N=7 k=5 solver=cadical195 clauses=715 UNSAT (halving holds) time=0.0s
+N=8 k=5 solver=cadical195 clauses=1444 UNSAT (halving holds) time=0.0s
+N=6 k=6 solver=cadical195 clauses=309 UNSAT (halving holds) time=0.0s
+N=7 k=6 solver=cadical195 clauses=757 UNSAT (halving holds) time=0.0s
+N=8 k=6 solver=cadical195 clauses=1612 UNSAT (halving holds) time=0.0s
+N=9 k=6 solver=cadical195 clauses=3112 UNSAT (halving holds) time=0.0s
+N=10 k=6 solver=cadical195 clauses=5594 UNSAT (halving holds) time=0.0s
+N=11 k=6 solver=cadical195 clauses=9538 UNSAT (halving holds) time=2.5s
+N=12 k=6 solver=cadical195 clauses=15644 UNSAT (halving holds) time=345.4s

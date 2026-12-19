@@ -1,0 +1,4 @@
+n=3: all 2 colourings; max sum 2^(2-c-d) = 3/8; max sum 1/C = 1; canonical split failures = 0
+n=4: all 16 colourings; max sum 2^(2-c-d) = 5/16; max sum 1/C = 1; canonical split failures = 0
+n=5: all 1024 colourings; max sum 2^(2-c-d) = 5/16; max sum 1/C = 1; canonical split failures = 0
+n=6: all 1048576 colourings; max sum 2^(2-c-d) = 3/8; max sum 1/C = 1; canonical split failures = 0

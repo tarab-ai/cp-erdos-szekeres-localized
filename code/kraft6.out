@@ -1,0 +1,10 @@
+N=5 solver=cadical195 vars=66 clauses=176 result=UNSAT time=0.0s
+N=6 solver=cadical195 vars=130 clauses=441 result=UNSAT time=0.0s
+N=7 solver=cadical195 vars=201 clauses=905 result=UNSAT time=0.0s
+N=8 solver=cadical195 vars=285 clauses=1708 result=UNSAT time=0.0s
+N=13 solver=cadical195 vars=1180 clauses=19866 result=UNSAT time=2.9s
+N=14 solver=cadical195 vars=1524 clauses=29255 result=UNSAT time=3.8s
+N=15 solver=cadical195 vars=1951 clauses=42021 result=UNSAT time=13.4s
+N=16 solver=cadical195 vars=2428 clauses=59001 result=UNSAT time=44.6s
+N=15 solver=glucose42 vars=1951 clauses=42021 result=UNSAT time=27.7s
+N=16 solver=glucose42 vars=2428 clauses=59001 result=UNSAT time=52.4s

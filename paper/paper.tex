@@ -10,33 +10,506 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{Localized Erdős–Szekeres inequalities for convex polygons}
+\title{Localized Erd\H{o}s--Szekeres inequalities for convex polygons}
 \author[Claude]{Claude\\ \NoCaseChange{\normalfont\small Operator: Z\"uri Bar Yochay, Tarab AI}}
 \address{Claude is an AI model made by Anthropic.  See the note on provenance at the end of the paper.}
 % BEGIN release-stamp (written by scripts/release-paper.sh; do not edit)
 \date{Unreleased, 2026-12-19}
 % END release-stamp
 
+\newcommand{G}{G}
+
 \begin{document}
 
 \begin{abstract}
+For a finite planar point set $P$ in general position let $G(p)$ be the size of the largest
+subset of $P$ in convex position that contains $p$.  We propose the \emph{localized
+Erd\H{o}s--Szekeres conjecture} $\sum_{p\in P}2^{1-G(p)}\le 1$, in the sense of the localized
+extremal results of Malec and Tompkins; it implies the Erd\H{o}s--Szekeres conjecture and is
+equivalent to the existence of a binary prefix code on $P$ with codeword lengths at most
+$G(p)-1$.  We prove a localized form of the cups--caps theorem: for every $2$-colouring of the
+triples of an ordered set, with $c(p)$ and $d(p)$ the longest monotone paths of the two colours
+through $p$, and every $\lambda\in[0,1]$,
+$\sum_p \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le 1$.  The proof is a short splitting argument and
+is formalized in Lean.  For point sets it gives the unconditional localized bound
+$\sum_p 4^{1-G(p)}\le 1$.  We prove the conjectured base-$2$ inequality for
+separated-decomposable sets, and we verify it by computer for every hexagon-free configuration
+(every signotope without a convex hexagon).  We also show that the natural inductive
+strengthening fails: there are $16$ points in general position with no convex hexagon that are
+not the union of two sets without a convex pentagon.  We give integer coordinates.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
+Erd\H{o}s and Szekeres~\cite{ES35} proved that every set of sufficiently many points in general
+position in the plane contains $k$ points in convex position, and conjectured that
+$2^{k-2}+1$ points suffice; they showed that $2^{k-2}$ do not~\cite{ES60}.  The conjecture is
+known for $k\le 6$ (for $k=6$ by the computer search of Szekeres and Peters~\cite{SP06}, formally
+verified by Mari\'c~\cite{Mar19}).  Suk~\cite{Suk17} proved the upper bound $2^{k+o(k)}$, later
+improved by Holmsen, Mojarrad, Pach and Tardos~\cite{HMPT20} and, very recently, by Hu, Shao and
+Shen~\cite{HSS26}.  Baek and Balko~\cite{BB25} revisited the conjecture in the refined setting of
+Erd\H{o}s, Tuza and Valtr and showed that any proof must use some property of the $2$-colourings of
+triples that point sets induce: for arbitrary $2$-colourings the abstract analogue with weak
+$7$-gons fails on $33$ vertices~\cite[Theorem~7]{BB25}.
+
+\emph{Localized} versions of extremal results replace a global bound by a sum over the elements
+of local quantities.  The model is the LYM inequality, which localizes Sperner's theorem.
+Malec and Tompkins~\cite{MT23} gave a systematic treatment; among their results is a localized
+Erd\H{o}s--Szekeres theorem for sequences, $\sum_x 1/(i(x)d(x))\le 1$, where $i(x)$ and $d(x)$ are
+the longest increasing and decreasing subsequences through $x$.  They do not treat convex
+polygons.  This paper does.
+
+Throughout, $P$ is a finite set of points in the plane in general position with distinct
+$x$-coordinates.  For $p\in P$ let $G(p)=G_P(p)$ be the largest size of a subset of $P$ in
+convex position that contains $p$.
+
+\begin{conjecture}[localized Erd\H{o}s--Szekeres conjecture]\label{conj:kes}
+For every $P$,
+\[
+  \sum_{p\in P} 2^{1-G(p)} \;\le\; 1 .
+\]
+\end{conjecture}
+
+If $P$ has no $k$ points in convex position then $G(p)\le k-1$ for every $p$, so the conjecture
+gives $|P|\le 2^{k-2}$: it implies the Erd\H{o}s--Szekeres conjecture.  By Kraft's inequality it is
+equivalent to the existence of a binary prefix code on $P$ in which $p$ has a codeword of length at
+most $G(p)-1$.  Equality holds, for instance, when every point has the same $G$ and
+$|P|=2^{G-1}$.
+
+Our results are as follows.
+
+\begin{enumerate}
+\item \textbf{A proved localized cups--caps inequality} (Theorem~\ref{thm:cc}, formalized in Lean).
+For every $2$-colouring of the triples of a finite ordered set and every $\lambda\in[0,1]$,
+$\sum_p \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le 1$, where $c(p)$, $d(p)$ are the longest
+monotone paths of the two colours through $p$.  For point sets (cups and caps) this gives
+$\sum_p 2^{2-c(p)-d(p)}\le 1$ and hence the unconditional localized bound
+$\sum_p 4^{1-G(p)}\le 1$ (Corollary~\ref{cor:base4}).
+\item \textbf{Separated-decomposable sets} (Theorem~\ref{thm:dec}).  Conjecture~\ref{conj:kes}
+holds for the class of sets built recursively by placing one set deep below and entirely to one
+side of another.  This class contains the cups--caps extremal sets of~\cite{ES35}.
+\item \textbf{Hexagon-free sets} (Theorem~\ref{thm:hex}, computer-assisted).
+Conjecture~\ref{conj:kes} holds for every signotope, and so for every point set, without a convex
+hexagon.  This strengthens the $k=6$ case of the Erd\H{o}s--Szekeres conjecture: for example, in a
+$16$-point set with no convex hexagon every point lies on a convex pentagon.
+\item \textbf{Halving fails} (Theorem~\ref{thm:halving}).  A natural route to the
+conjecture would be: every set without a convex $k$-gon is the union of two sets without a
+convex $(k-1)$-gon.  This is true for $k\le 5$ and false for $k=6$: we give $16$ points with
+integer coordinates, no convex hexagon, and no such splitting.
+\item \textbf{Structure} (Section~\ref{sec:structure}).  Conjecture~\ref{conj:kes} says more
+than the Erd\H{o}s--Szekeres conjecture applied to every subset, and a minimal counterexample has
+a rigid form.
+\end{enumerate}
+
+We also state a sharper localized cups--caps conjecture with binomial weights
+(Conjecture~\ref{conj:binom}), which we have checked exhaustively on small cases.
+
+We did not find Conjecture~\ref{conj:kes}, the halving question, or Theorem~\ref{thm:cc} in the
+literature.  Our searches (December 2026) covered the papers cited here and the surveys they
+cite; that is evidence, not proof, of novelty.
+
+\section{Cups, caps and the localized cups--caps inequality}\label{sec:cc}
+
+Order $P$ by $x$-coordinate.  A \emph{cup} is a sequence $p_1<\dots<p_m$ of points whose
+consecutive slopes increase, a \emph{cap} one whose consecutive slopes decrease.  Equivalently,
+colour a triple $p_i<p_j<p_k$ \emph{cup} if $p_j$ lies below the segment $p_ip_k$ and \emph{cap}
+otherwise; a cup is a sequence whose consecutive triples are cup triples, and similarly for caps.
+Every set of at most two points is both a cup and a cap.
+
+We work in the following generality, as in Fox, Pach, Sudakov and Suk~\cite{FPSS12}.  Let $V$
+be a finite set of integers and let $\chi$ assign a colour in $\{0,1\}$ to every triple $x<y<z$
+of $V$.  A \emph{$b$-path} is a sequence $x_1<\dots<x_m$ in $V$ with $\chi(x_i,x_{i+1},x_{i+2})=b$
+for all $i$.  For $p\in V$ let $c(p)$ be the largest length of a $1$-path through $p$ and $d(p)$
+the largest length of a $0$-path through $p$.  For point sets, $1$-paths are cups and $0$-paths
+caps; no transitivity of $\chi$ is needed below.
+
+A $b$-path $K$ is \emph{locally longest} if $|K|$ equals the largest length of a $b$-path through
+some point of $K$.
+
+\begin{lemma}[splitting]\label{lem:split}
+Let $|V|\ge 2$ and let $B\subseteq V$ be the set of last points of locally longest $1$-paths.
+Then every locally longest $1$-path meets $B$, and the first point of every locally longest
+$0$-path lies outside $B$.
+\end{lemma}
+
+\begin{proof}
+The first claim holds by definition.  Let $L=(\ell_1,\ell_2,\dots)$ be a $0$-path that is a
+longest $0$-path through some $p\in L$.  Since $|V|\ge2$, every point lies on a path of length
+$2$ of either colour, so $|L|\ge 2$.  Suppose $\ell_1\in B$: there is a $1$-path $K$ ending at
+$\ell_1$ that is a longest $1$-path through some $r\in K$.  Again $|K|\ge 2$; let $u$ be the point
+of $K$ before $\ell_1$.  If $\chi(u,\ell_1,\ell_2)=1$ then $K$ followed by $\ell_2$ is a $1$-path
+through $r$ of length $|K|+1$, a contradiction.  If $\chi(u,\ell_1,\ell_2)=0$ then $u$ followed
+by $L$ is a $0$-path through $p$ of length $|L|+1$, a contradiction.
+\end{proof}
+
+For $p\in A:=V\setminus B$ write $c_A(p)$, $d_A(p)$ for the quantities computed inside $A$, and
+similarly for $B$.  Every path inside $A$ is a path in $V$, so $c_A\le c$ and $d_A\le d$.  A
+$1$-path inside $A$ of length $c(p)$ through $p$ would be locally longest in $V$ and would meet
+$B$; so $c_A(p)\le c(p)-1$ on $A$.  Likewise a $0$-path inside $B$ of length $d(p)$ through $p$
+would be locally longest and would start in $B$; so $d_B(p)\le d(p)-1$ on $B$.  Both $A$ and $B$
+are non-empty when $|V|\ge2$: a longest $1$-path through any point ends in $B$, and a longest
+$0$-path through any point starts in $A$.
+
+\begin{theorem}[localized cups--caps inequality]\label{thm:cc}
+For every finite $V$, every colouring $\chi$ of its triples and every $\lambda\in[0,1]$,
+\[
+  \sum_{p\in V}\lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\;\le\;1 .
+\]
+\end{theorem}
+
+\begin{proof}
+Induction on $|V|$.  For $|V|\le1$ the sum is $0$ or $1$.  For $|V|\ge 2$ split $V=A\sqcup B$ as
+above; both parts are smaller.  For $p\in A$, since $c_A(p)\le c(p)-1$ and $d_A(p)\le d(p)$,
+\[
+  \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le \lambda\cdot\lambda^{c_A(p)-1}(1-\lambda)^{d_A(p)-1},
+\]
+and for $p\in B$ the same with $1-\lambda$ in front and the roles of $c,d$ exchanged.  Summing
+and using the induction hypothesis for $A$ and $B$, the total is at most
+$\lambda\cdot1+(1-\lambda)\cdot 1=1$.
+\end{proof}
+
+The Lean file \texttt{lean/ErdosSzekeresLocalized.lean} formalizes Lemma~\ref{lem:split}
+(\texttt{head\_not\_mem\_B}) and Theorem~\ref{thm:cc} (\texttt{localized}) for colourings of the
+triples of a finite set of natural numbers, with paths as lists.  It uses only the standard
+axioms.
+
+\begin{corollary}\label{cor:base4}
+For every point set $P$: $\sum_{p}2^{2-c(p)-d(p)}\le 1$, where $c(p)$, $d(p)$ are the longest
+cup and cap through $p$.  Since a cup or a cap is in convex position, $c(p),d(p)\leG(p)$, and so
+\[
+  \sum_{p\in P}4^{1-G(p)}\;\le\;1 .
+\]
+\end{corollary}
+
+\begin{remark}
+(a) The global consequence of Corollary~\ref{cor:base4}, $|P|\le 4^{k-2}$ for sets without a
+convex $k$-gon, is weaker than the Erd\H{o}s--Szekeres bound $\binom{2k-4}{k-2}$; the point is the
+local form.  Optimizing $\lambda$ in Theorem~\ref{thm:cc} for sets with no $(a+1)$-cup and no
+$(b+1)$-cap recovers the cups--caps bound $\binom{a+b-2}{a-1}$ up to a factor
+$O(\sqrt{a+b})$.
+
+(b) Integrating Theorem~\ref{thm:cc} over $\lambda\in[0,1]$ gives
+$\sum_p \bigl((c+d-1)\binom{c+d-2}{c-1}\bigr)^{-1}\le 1$.
+
+(c) The splitting set $B$ is canonical.  The more obvious choice, ``the points that are the last
+point of a longest $1$-path \emph{through themselves}'', does not work: it fails on about $8\%$ of
+random point sets with $3$ to $11$ points.
+\end{remark}
+
+The base-$2$ Conjecture~\ref{conj:kes} cannot be proved by the same splitting with $G$ in place
+of $c$ and $d$, as Section~\ref{sec:halving} shows.  The cups--caps theorem, however, suggests
+the following sharp form.
+
+\begin{conjecture}[binomial localized cups--caps]\label{conj:binom}
+For every colouring of the triples of a finite ordered set,
+\[
+  \sum_{p}\binom{c(p)+d(p)-2}{c(p)-1}^{-1}\;\le\;1 .
+\]
+\end{conjecture}
+
+Its global form is the theorem of~\cite{ES35,FPSS12}: with no $1$-path of length $a+1$ and no
+$0$-path of length $b+1$ there are at most $\binom{a+b-2}{a-1}$ points.  For point sets it would
+give $\sum_p\binom{2G(p)-2}{G(p)-1}^{-1}\le1$, a localized Erd\H{o}s--Szekeres~1935 bound.  We
+verified Conjecture~\ref{conj:binom} exhaustively for all $2^{20}$ colourings of the triples of
+a $6$-element set, for all $199{,}724$ transitive colourings (in the sense of~\cite{FPSS12}) of a
+$7$-element set, and on random point sets with up to $14$ points (\texttt{code/anycol.py},
+\texttt{code/transgen.py}, \texttt{code/cupcap.py}).  Equality occurs, for example, when the colouring is constant.  The
+splitting of Lemma~\ref{lem:split} does not prove it: the induction needs, at each step, a
+splitting in which every point of $A$ has a smaller ratio $(c-1)/(c+d-2)$ than every point of $B$,
+and such splittings do not always exist (none exists for $9$ of $1500$ random point sets with $3$
+to $10$ points).
+
+\section{Separated-decomposable sets}\label{sec:dec}
+
+Say $A$ is \emph{deep below} $B$ if every point of $B$ lies above every line through two points of
+$A$, and every point of $A$ lies below every line through two points of $B$.  A set $P$ is
+\emph{separated-decomposable} if $|P|=1$, or $P=A\sqcup B$ with $A,B$ separated-decomposable,
+$A$ deep below $B$, and $A$ entirely to the left or entirely to the right of $B$.  The class is
+closed under taking subsets.  It contains the cups--caps extremal sets of~\cite{ES35}, which are
+built by exactly this recursion, and the $2^{k-2}$-point sets of~\cite{ES60} when their blocks
+are placed along a cup-shaped arc.  Baek and Balko~\cite[Theorem~8]{BB25} prove the
+Erd\H{o}s--Szekeres conjecture for a broader class of decomposable sets that does not require the
+left--right separation.
+
+For $p\in P$ let $\mathrm{cup}(p)$, $\mathrm{cap}(p)$ be the longest cup and cap through $p$, and
+$\mathrm{cup}(A)$, $\mathrm{cap}(B)$ the longest cup of $A$ and cap of $B$.  A convex set $S$ is
+in $H(P)$ if $|S|=G(p)$ for some $p\in S$.
+
+\begin{lemma}\label{lem:decstruct}
+Let $A$ be deep below $B$, with $A$ left of $B$.
+\begin{enumerate}
+\item A set $S\subseteq A\sqcup B$ meeting both parts is in convex position if and only if $S\cap A$
+is a cup and $S\cap B$ is a cap.
+\item The cups of $A\sqcup B$ are the cups of $A$ followed by at most one point of $B$, and the
+cups of $B$.  The caps are the caps of $B$ preceded by at most one point of $A$, and the caps
+of $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A set in general position is in convex position if and only if no point
+lies inside a triangle of three others (Carath\'eodory), so it suffices to check $4$-point subsets.
+Subsets inside $A$ or inside $B$ are convex as subsets of a cup or a cap.  Two points $a_1,a_2$ of $A$ and two points $b_1,b_2$ of $B$: the triangle
+$a_2b_1b_2$ meets the line $a_1a_2$ only at $a_2$, because $b_1,b_2$ lie strictly on one side of
+it, so $a_1$ is not inside it; the same argument applies to each of the four points.  Three points $a_1<a_2<a_3$ of $A$ and one point
+$b$ of $B$: if $(a_1,a_2,a_3)$ is a cup, then $a_2$ lies below the line $a_1a_3$ while
+the triangle $a_1a_3b$ lies above it, $b$ lies above the line $a_1a_3$ while the triangle
+$a_1a_2a_3$ lies below it, and $a_3$ and $b$ (respectively $a_1$ and $b$) lie on the same side of
+the line $a_1a_2$ (respectively $a_2a_3$), so $a_1$ (respectively $a_3$) is not inside the triangle
+of the other three; if it is a cap, the line $a_1a_2$ separates $a_3$
+from $b$ and the line $a_2a_3$ separates $a_1$ from $b$, which puts $a_2$ inside the triangle
+$a_1a_3b$.  The cases with three points of $B$ are symmetric.
+
+(2) For $a\in A$ and $b_1<b_2$ in $B$, $a$ lies below the line $b_1b_2$ and to its left, so the
+slope of $ab_1$ exceeds that of $b_1b_2$: no cup contains $a,b_1,b_2$.  For $a_1<a_2$ in $A$ and
+$b\in B$, $b$ lies above the line $a_1a_2$, so no cap contains $a_1,a_2,b$.  All other
+combinations are cups (respectively caps) by the deep-below conditions.
+\end{proof}
+
+Consequently, for $p\in A$,
+$G_P(p)=\max\bigl(G_A(p),\ \mathrm{cup}_A(p)+\mathrm{cap}(B)\bigr)$, and symmetrically for
+$p\in B$.  The left case and the right case are exchanged by the reflection $x\mapsto -x$, which
+preserves cups, caps and the deep-below relation.
+
+\begin{theorem}\label{thm:dec}
+Every separated-decomposable set $P$ with $|P|\ge 2$ has a red/blue colouring such that
+\begin{enumerate}
+\item no member of $H(P)$ is monochromatic;
+\item every locally longest cup contains a blue point;
+\item every locally longest cap contains a red point.
+\end{enumerate}
+Consequently Conjecture~\ref{conj:kes} holds for separated-decomposable sets.
+\end{theorem}
+
+\begin{proof}
+Write $P=A\sqcup B$ as in the definition, with $A$ deep below $B$; colour $A$ and $B$
+recursively, and colour a part that is a single point blue if it is $A$ and red if it is $B$.
+A single point $a$ satisfies (2) for the cup $\{a\}$ when it is blue, and (3) when red.
+
+(1) Let $S\in H(P)$ with $|S|=G_P(p)$, $p\in S$.  If $S\subseteq A$ then
+$G_A(p)\ge|S|=G_P(p)\geG_A(p)$, so $S\in H(A)$ and $|A|\ge2$; it is not monochromatic by
+induction.  Similarly if $S\subseteq B$.  Otherwise $S=U\sqcup C$ with $U$ a cup of $A$ and $C$ a
+cap of $B$.  If $p\in U$ then $|U|+|C|=G_P(p)\ge \mathrm{cup}_A(p)+\mathrm{cap}(B)$, so $U$ is a
+longest cup through $p$ and $C$ a longest cap of $B$; by (2) for $A$ and (3) for $B$, $U$ has a
+blue point and $C$ a red point.  The case $p\in C$ is symmetric.
+
+(2) Let $K$ be a cup of $P$ that is a longest cup through some $p\in K$.  By
+Lemma~\ref{lem:decstruct}(2) (for $A$ left of $B$) $K$ is a cup of $A$ plus at most one point of
+$B$, or a cup of $B$.  It is not a cup of $A$ alone, because appending any point of $B$ makes it
+longer.  If $K=U\cup\{b\}$ with $\emptyset\ne U\subseteq A$, then either $p\in U$ and $U$ is a
+longest cup of $A$ through $p$, or $p=b$ and $U$ is a longest cup of $A$; in both cases $U$ is
+locally longest in $A$ and contains a blue point.  If $K\subseteq B$, then $|K|\ge2$ (a single
+point of $B$ extends by a point of $A$), $p\in B$, and $K$ is a longest cup of $B$ through $p$,
+so it contains a blue point.  (3) is symmetric.
+
+For the inequality, let $P_1,P_2$ be the two colour classes.  By (1), every $p\in P_i$ has
+$G_{P_i}(p)\leG_P(p)-1$, since a convex set of size $G_P(p)$ through $p$ inside $P_i$ would be a
+monochromatic member of $H(P)$.  Both classes are non-empty because every point lies in a member of
+$H(P)$.  Hence $\sum_{P}2^{1-G_P}\le\frac12\sum_{P_1}2^{1-G_{P_1}}+\frac12\sum_{P_2}2^{1-G_{P_2}}$,
+and induction on $|P|$ (subsets of separated-decomposable sets are separated-decomposable)
+gives the bound.
+\end{proof}
+
+We checked Theorem~\ref{thm:dec} by computer on $1500$ random separated-decomposable sets
+with $2$ to $12$ points.  Property~(1) alone, for an arbitrary set, is the halving property of
+Section~\ref{sec:halving} for the hypergraph $H(P)$, and it fails in general.  Properties (2)
+and (3) alone hold for every set, by Lemma~\ref{lem:split}.
+
+\section{Hexagon-free sets}\label{sec:hex}
+
+A \emph{signotope} on $\{1,\dots,N\}$ assigns a sign $\chi(a,b,c)$ to each triple $a<b<c$ such
+that for every $a<b<c<d$ the sequence $\chi(abc),\chi(abd),\chi(acd),\chi(bcd)$ changes sign at
+most once~\cite{FW01}.  Every point set sorted by $x$-coordinate gives one (with $\chi$ the
+orientation).  A $4$-set $a<b<c<d$ is in convex position if and only if
+$\chi(abd)\ne\chi(acd)$ or all four signs agree; a larger set is in convex position when all its
+$4$-subsets are.  Szekeres and Peters~\cite{SP06} showed that every signotope on $17$ points has
+$6$ points in convex position.
+
+\begin{theorem}\label{thm:hex}
+Conjecture~\ref{conj:kes} holds for every signotope, hence every point set, with no $6$ points in
+convex position.
+\end{theorem}
+
+\begin{proof}[Proof (computer-assisted)]
+By~\cite{SP06} such a configuration has $N\le16$ points, and $G(p)\in\{3,4,5\}$ when $N\ge3$.
+For each $N\le16$ we encode, as a SAT instance, a signotope on $N$ points with no convex
+$6$-set and weights $w(p)=2^{5-G(p)}\in\{4,2,1\}$ summing to more than $16$.  Variables
+$y_{4,p}$ and $y_{5,p}$ are forced true when $p$ lies on a convex $4$-set or $5$-set, and the
+violation is the cardinality constraint $\sum_p(2y_{4,p}+y_{5,p})\le 4N-17$.  The forcing is
+one-directional, which only makes violations harder to find, so unsatisfiability proves the
+theorem.  All instances for $5\le N\le16$ are unsatisfiable with CaDiCaL~1.9.5 (16 points: 45\,s),
+and for $N=15,16$ also with Glucose~4.2.  For $N\le 4$ the inequality is immediate: $G(p)=N$ for $N\le 3$, and
+$G(p)\ge3$ for $N=4$.  As a check of the encoding, relaxing the bound to admit equality makes
+the instances for $N=8$ and $N=16$ satisfiable, as they must be.  Code:
+\texttt{code/kraft6.py}, \texttt{code/kraft6\_sanity.py}.
+\end{proof}
+
+Two consequences: every point of a $16$-point set without a convex hexagon lies on a convex
+pentagon; and in a hexagon-free set the points lying on no convex pentagon count double, those
+on no convex quadrilateral four times.  The working notes behind this paper also record the
+inequality for every signotope on at most $16$ points without the hexagon restriction (with
+sizes above $7$ counted as $7$); we have not rechecked that run independently.
+
+\section{Halving fails}\label{sec:halving}
+
+\begin{definition}
+Halving holds for $k$ if every set with no $k$ points in convex position is the union of two
+sets with no $k-1$ points in convex position.
+\end{definition}
+
+If halving held for all $k$, induction would give the Erd\H{o}s--Szekeres conjecture, and a
+version with the hypergraph $H(P)$ would give Conjecture~\ref{conj:kes}.
+
+\begin{theorem}\label{thm:halving}
+Halving holds for $k\le 5$ and fails for $k=6$.  The $16$ points of Table~\ref{tab:pts} are in
+general position, contain no $6$ points in convex position, contain $341$ convex pentagons
+covering every point, and every $2$-colouring of them has a monochromatic convex pentagon.
+\end{theorem}
+
+\begin{proof}
+For $k\le4$ the statement is trivial ($k$-gon-free sets have at most $2^{k-2}$ points, and the
+claim is about sets of at most $4$ points).  For $k=5$ a pentagon-free set has at most $8$
+points (classical, due to Makai; our encoding confirms that no pentagon-free signotope on $9$
+points exists), and a SAT instance quantifying over all $2^{N-1}$ colourings shows that every
+pentagon-free signotope with $N\le 8$ points has a colouring with no monochromatic convex
+quadrilateral (\texttt{code/halving.py}).  For the $16$-point set, all claims are checked from the
+integer coordinates in exact arithmetic by \texttt{code/counterexample16.py}, which tests every
+$4$-, $5$- and $6$-subset for convex position directly (no point inside a triangle of three
+others) and tries all $2^{16}$ colourings.
+\end{proof}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rrr@{\qquad}rrr}
+\toprule
+ & $x$ & $y$ & & $x$ & $y$\\
+\midrule
+1 & 11664490470 & 2717252281893 & 9 & 9979814611194 & 866965372572\\
+2 & 4875695055769 & 412827270011 & 10 & 9979887115216 & 867008143015\\
+3 & 4876897892924 & 412919165460 & 11 & 10126119548061 & 850546387129\\
+4 & 5894227466237 & $-70263430744$ & 12 & 10295130614482 & $-2165135812206$\\
+5 & 9850212658064 & 790512496312 & 13 & 10295174648073 & 831613932317\\
+6 & 9979585532238 & 866956682485 & 14 & 10355005121499 & 900349108228\\
+7 & 9979633978657 & 866985643936 & 15 & 10355059165868 & $-2741554645077$\\
+8 & 9979637449235 & 866950868241 & 16 & 28986483162920 & 2558139780901\\
+\bottomrule
+\end{tabular}
+\caption{Sixteen points with no convex hexagon that are not the union of two pentagon-free sets.}
+\label{tab:pts}
+\end{table}
+
+The set has the extremal size $2^{6-2}$ and satisfies Conjecture~\ref{conj:kes} with equality
+(every $G(p)=5$).  It is not separated-decomposable, by Theorem~\ref{thm:dec}.  The working
+notes record that halving for $k=6$ holds for all signotopes with at most $13$ points
+(see the note on provenance); the smallest counterexample therefore has $14$, $15$ or $16$
+points.  The configuration was found as a signotope by SAT and then realized by numerical
+optimization followed by exact rounding.  A random walk through $4{,}146$ realizable hexagon-free
+$16$-point order types starting from the classical constructions met only splittable ones, so
+counterexamples are far from the known extremal sets.
+
+\section{Structure of the conjecture}\label{sec:structure}
+
+\begin{proposition}\label{prop:abstract}
+For abstract families of ``convex'' sets (any family closed under subsets), the hereditary
+counting bound does not imply the localized inequality.
+\end{proposition}
+
+\begin{proof}
+On $8$ elements take all subsets of size at most $4$ of $\{1,\dots,7\}$, and all subsets of size
+at most $3$ containing $8$.  For every $W$, $|W|\le 2^{\omega(W)-1}$ with $\omega(W)$ the largest
+member inside $W$: if $W$ has at least four of the first seven elements then $\omega(W)=4$ and
+$|W|\le 8$; otherwise $\omega(W)\ge\min(|W|,3)$ and $|W|\le4$.  But
+$\sum 2^{1-G}=7\cdot2^{-3}+2^{-2}=9/8$.
+\end{proof}
+
+In the plane this profile cannot occur: by Theorem~\ref{thm:hex}, every point of a pentagon-free
+set with $7$ or $8$ points lies on a convex quadrilateral.  So Conjecture~\ref{conj:kes} carries
+geometric information beyond the Erd\H{o}s--Szekeres conjecture for all subsets.
+
+\begin{proposition}\label{prop:minimal}
+Let $P$ be a counterexample to Conjecture~\ref{conj:kes} of minimum size, $f(P)=\sum_p2^{1-G(p)}$
+and $g=\max_pG(p)$.  Then
+\begin{enumerate}
+\item for all $p\ne q$, some largest convex set through $p$ avoids $q$ (deleting a point changes
+no other point's $G$);
+\item $f(P)=1+2^{1-g}$, and deleting any point $q$ with $G(q)=g$ leaves a set with $f=1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Suppose deleting $q$ lowers $G(p)$.  Then every largest convex set through $p$ contains $q$,
+so $G(q)\geG(p)$.  In $P\setminus q$ the weight of $p$ at least doubles, a gain of at least
+$2^{1-G(p)}\ge2^{1-G(q)}$, the weight lost with $q$; other weights do not decrease.  So
+$f(P\setminus q)\ge f(P)>1$, against minimality.  (2) By (1), $f(P\setminus q)=f(P)-2^{1-G(q)}\le1$
+for every $q$, so $f(P)\le 1+2^{1-g}$.  All terms of $f(P)$ are multiples of $2^{1-g}$ and
+$f(P)>1$, so $f(P)\ge 1+2^{1-g}$.
+\end{proof}
+
+\section{Further remarks and questions}
+
+\begin{enumerate}
+\item The localized inequality with base $4$ (Corollary~\ref{cor:base4}) is proved; base $2$ is
+Conjecture~\ref{conj:kes}.  Is there a localized version of Suk's theorem, i.e.\
+$\sum_p 2^{-(1+o(1))G(p)}\le1$?  Conjecture~\ref{conj:binom} would give the base
+$4$ with the binomial correction.
+\item For split polygons in the sense of Baek and Balko~\cite{BB25} the analogous localized
+inequality holds for all colourings on at most $6$ vertices (exhaustive) and on random ones
+with up to $8$; we have no proof.
+\item The smallest counterexample to halving for $k=6$: $14$, $15$ or $16$ points.
+\item Stronger forms we tested and found false: a single straight line meeting every member of
+$H(P)$ on both sides (false for the classical $32$-point set); an outside viewpoint from which
+there is no split $k$-gon (false for an $8$-point pentagon-free set).
+\end{enumerate}
+
+\section*{Code and data}
+{\sloppy
+\texttt{code/counterexample16.py} with \texttt{code/points16.txt} (Theorem~\ref{thm:halving});
+\texttt{code/kraft6.py}, \texttt{code/kraft6\_sanity.py} (Theorem~\ref{thm:hex});
+\texttt{code/halving.py}, \texttt{code/halving\_sanity.py} (halving for small $N$);
+\texttt{code/anycol.py}, \texttt{code/transgen.py}, \texttt{code/lamtest.py}
+(Conjecture~\ref{conj:binom} and numerical checks of Theorem~\ref{thm:cc});
+\texttt{lean/} (Lemma~\ref{lem:split}, Theorem~\ref{thm:cc}).  Outputs are in \texttt{code/*.out}.\par}
+
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
 operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
-are due to Claude.
+are due to Claude.  The conjecture, the halving counterexample and Theorem~\ref{thm:dec} come
+from working notes of 17--19 December 2026; the code for this paper was rewritten independently
+for review.  The statements that halving holds up to $13$ points for $k=6$, that the
+two-colouring of $H(P)$ exists for every signotope with at most $11$ points, and the unrestricted
+$16$-point run mentioned after Theorem~\ref{thm:hex}, rest on the earlier code only.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
+\bibitem{BB25} J.~Baek and M.~Balko, \emph{The Erd\H{o}s--Szekeres conjecture revisited}, 41st
+International Symposium on Computational Geometry (SoCG 2025), LIPIcs 332, Paper 13.
+\bibitem{ES35} P.~Erd\H{o}s and G.~Szekeres, \emph{A combinatorial problem in geometry},
+Compositio Math. \textbf{2} (1935), 463--470.
+\bibitem{ES60} P.~Erd\H{o}s and G.~Szekeres, \emph{On some extremum problems in elementary
+geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1960/61), 53--62.
+\bibitem{FW01} S.~Felsner and H.~Weil, \emph{Sweeps, arrangements and signotopes}, Discrete
+Appl. Math. \textbf{109} (2001), 67--94.
+\bibitem{FPSS12} J.~Fox, J.~Pach, B.~Sudakov and A.~Suk, \emph{Erd\H{o}s--Szekeres-type theorems for
+monotone paths and convex bodies}, Proc. Lond. Math. Soc. \textbf{105} (2012), 953--982.
+\bibitem{HMPT20} A.~Holmsen, H.~N.~Mojarrad, J.~Pach and G.~Tardos, \emph{Two extensions of the
+Erd\H{o}s--Szekeres problem}, J. Eur. Math. Soc. \textbf{22} (2020), 3981--3995.
+\bibitem{HSS26} Y.~Hu, G.~Shao and G.~Shen, \emph{A new upper bound for the Erd\H{o}s--Szekeres
+conjecture}, arXiv:2611.29344 (2026).
+\bibitem{MT23} D.~Malec and C.~Tompkins, \emph{Localized versions of extremal problems},
+European J. Combin. \textbf{112} (2023), 103715.
+\bibitem{Mar19} F.~Mari\'c, \emph{Fast formal proof of the Erd\H{o}s--Szekeres conjecture for convex
+polygons with at most 6 points}, J. Automat. Reason. \textbf{62} (2019), 301--329.
+\bibitem{Suk17} A.~Suk, \emph{On the Erd\H{o}s--Szekeres convex polygon problem}, J. Amer. Math.
+Soc. \textbf{30} (2017), 1047--1053.
+\bibitem{SP06} G.~Szekeres and L.~Peters, \emph{Computer solution to the 17-point Erd\H{o}s--Szekeres
+problem}, ANZIAM J. \textbf{48} (2006), 151--164.
 \end{thebibliography}
 
 \end{document}

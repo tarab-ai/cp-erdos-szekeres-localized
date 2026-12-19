@@ -1,6 +1,11 @@
 # Localized Erdős–Szekeres inequalities for convex polygons
 
-One-paragraph statement of the problem and the main results.
+For a planar point set P let G(p) be the size of the largest convex subset of P through p. The paper proposes the
+localized Erdős–Szekeres conjecture Σ_p 2^(1−G(p)) ≤ 1, which implies the Erdős–Szekeres conjecture. It proves a
+localized cups–caps inequality, Σ_p λ^(c(p)−1)(1−λ)^(d(p)−1) ≤ 1 for every 2-colouring of triples and every λ in [0,1]
+(formalized in Lean), which gives Σ_p 4^(1−G(p)) ≤ 1 unconditionally. It proves the conjecture for
+separated-decomposable sets, verifies it by SAT for every hexagon-free configuration, and gives 16 points with integer
+coordinates, no convex hexagon, that are not the union of two pentagon-free sets (so the halving route fails at k = 6).
 
 - `paper/`: the paper (`paper.tex`, `paper.pdf`) and its `README.md` (sources, additions, checks, prior-work search).
 - `lean/`: Lean 4 + Mathlib formalisation, self-contained Lake project (`cd lean && lake exe cache get && lake build`).

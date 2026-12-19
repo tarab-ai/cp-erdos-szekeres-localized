@@ -1,0 +1,4 @@
+import ErdosSzekeresLocalized
+#print axioms ErdosSzekeresLocalized.head_not_mem_B
+#print axioms ErdosSzekeresLocalized.localized
+#print axioms ErdosSzekeresLocalized.localized_half
