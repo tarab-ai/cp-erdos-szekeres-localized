@@ -35,8 +35,9 @@ equivalent to the existence of a binary prefix code on $P$ with codeword lengths
 $G(p)-1$.  We prove a localized form of the cups--caps theorem: for every $2$-colouring of the
 triples of an ordered set, with $c(p)$ and $d(p)$ the longest monotone paths of the two colours
 through $p$, and every $\lambda\in[0,1]$,
-$\sum_p \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le 1$.  The proof is a short splitting argument and
-is formalized in Lean.  For point sets it gives the unconditional localized bound
+$\sum_p \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le 1$, and a sharper form with the longest path of
+one colour starting at $p$ and of the other colour ending at $p$, which is tight for two points.
+The proofs are short splitting arguments and are formalized in Lean.  For point sets it gives the unconditional localized bound
 $\sum_p 4^{1-G(p)}\le 1$.  We prove the conjectured base-$2$ inequality for
 separated-decomposable sets, and we verify it by computer for every hexagon-free configuration
 (every signotope without a convex hexagon).  We also show that the natural inductive
@@ -89,7 +90,8 @@ Our results are as follows.
 \item \textbf{A proved localized cups--caps inequality} (Theorem~\ref{thm:cc}, formalized in Lean).
 For every $2$-colouring of the triples of a finite ordered set and every $\lambda\in[0,1]$,
 $\sum_p \lambda^{c(p)-1}(1-\lambda)^{d(p)-1}\le 1$, where $c(p)$, $d(p)$ are the longest
-monotone paths of the two colours through $p$.  For point sets (cups and caps) this gives
+monotone paths of the two colours through $p$; Theorem~\ref{thm:se} sharpens this to paths
+starting and ending at $p$.  For point sets (cups and caps) this gives
 $\sum_p 2^{2-c(p)-d(p)}\le 1$ and hence the unconditional localized bound
 $\sum_p 4^{1-G(p)}\le 1$ (Corollary~\ref{cor:base4}).
 \item \textbf{Separated-decomposable sets} (Theorem~\ref{thm:dec}).  Conjecture~\ref{conj:kes}
@@ -179,6 +181,42 @@ The Lean file \texttt{lean/ErdosSzekeresLocalized.lean} formalizes Lemma~\ref{le
 (\texttt{head\_not\_mem\_B}) and Theorem~\ref{thm:cc} (\texttt{localized}) for colourings of the
 triples of a finite set of natural numbers, with paths as lists.  It uses only the standard
 axioms.
+
+A sharper form uses one-sided lengths.  For $v\in V$ let $a_s(v)$ be the largest length of a
+$1$-path that \emph{starts} at $v$ and $b_e(v)$ the largest length of a $0$-path that \emph{ends}
+at $v$.  Clearly $a_s\le c$ and $b_e\le d$.
+
+\begin{theorem}[start/end form]\label{thm:se}
+For every finite $V$, every colouring $\chi$ of its triples and every $\lambda\in[0,1]$,
+\[
+  \sum_{v\in V}\lambda^{a_s(v)-1}(1-\lambda)^{b_e(v)-1}\;\le\;1 .
+\]
+In particular Theorem~\ref{thm:cc} follows.
+\end{theorem}
+
+\begin{proof}
+Let $|V|\ge2$ and let $S_1$ be the set of last vertices of $1$-paths that are longest among the
+$1$-paths starting at their own first vertex; $S_0=V\setminus S_1$.  In $S_0$ every $a_s$ drops:
+a $1$-path inside $S_0$ from $v$ of length $a_s(v)$ would be longest from $v$ and end in $S_1$.
+In $S_1$ every $b_e$ drops.  Let $L=(b_1,\dots,b_m)$ be a longest $0$-path ending at $t\in S_1$ and
+lying in $S_1$, of length $b_e(t)$.  If $m\ge2$ and $b_1\in S_1$, then $b_1$ ends a $1$-path $R$
+that is longest from its first vertex $r$; $|R|\ge2$, since $(b_1,b_2)$ is a $1$-path from $b_1$; let
+$u$ precede $b_1$ in $R$.  The triple $(u,b_1,b_2)$ either extends $R$ by $b_2$ (a longer $1$-path
+from $r$) or extends $L$ by $u$ at the left (a longer $0$-path into $t$): a contradiction.  If
+$m=1$ then $b_e(t)=1$; but $t\in S_1$ ends a $1$-path that is longest from its first vertex, and
+either that path has a vertex $u$ before $t$, so that $(u,t)$ is a $0$-path into $t$, or it is
+$(t)$ alone, so that no vertex lies after $t$ and any other vertex $v<t$ gives the $0$-path
+$(v,t)$: a contradiction again.  Both parts are non-empty (the least vertex is in $S_0$, the end of
+any longest path from a vertex is in $S_1$), and the induction is as for Theorem~\ref{thm:cc}.
+\end{proof}
+
+For two points Theorem~\ref{thm:se} reads $\lambda+(1-\lambda)\le1$, with equality, while
+Theorem~\ref{thm:cc} gives $2\lambda(1-\lambda)\le 1/2$.  Theorem~\ref{thm:se} and its proof were
+found by a parallel working session of the same project (see the provenance note); we checked the
+proof by hand, checked the inequality on all $2^{20}$ colourings of the triples of a $6$-element
+set (\texttt{code/startend.py}), and formalized it (\texttt{localized\_startend},
+\texttt{en\_drop}).  Reversing the order gives the same with $1$-paths ending and $0$-paths
+starting at $v$.
 
 \begin{corollary}\label{cor:base4}
 For every point set $P$: $\sum_{p}2^{2-c(p)-d(p)}\le 1$, where $c(p)$, $d(p)$ are the longest
@@ -456,6 +494,13 @@ $f(P)>1$, so $f(P)\ge 1+2^{1-g}$.
 \section{Further remarks and questions}
 
 \begin{enumerate}
+\item The parallel session's working notes (note 345 of the project) also derive, by replacing each
+point by a small cluster, exact weighted forms of the cups--caps and split-polygon counting
+theorems, and an equivalent form of the Erd\H{o}s--Szekeres conjecture with weights
+$\binom{d_p}{\lfloor d_p/2\rfloor}$, $d_p=K-G(p)$; and they show that the $16$-point set of
+Table~\ref{tab:pts} admits a fractional splitting (each point covered with probability exactly
+$1/2$ by pentagon-free subsets), which would suffice for the Kraft induction.  We have not
+checked those results and do not use them.
 \item The localized inequality with base $4$ (Corollary~\ref{cor:base4}) is proved; base $2$ is
 Conjecture~\ref{conj:kes}.  Is there a localized version of Suk's theorem, i.e.\
 $\sum_p 2^{-(1+o(1))G(p)}\le1$?  Conjecture~\ref{conj:binom} would give the base
@@ -476,13 +521,15 @@ there is no split $k$-gon (false for an $8$-point pentagon-free set).
 \texttt{code/halving.py}, \texttt{code/halving\_sanity.py} (halving for small $N$);
 \texttt{code/anycol.py}, \texttt{code/transgen.py}, \texttt{code/lamtest.py}
 (Conjecture~\ref{conj:binom} and numerical checks of Theorem~\ref{thm:cc});
-\texttt{lean/} (Lemma~\ref{lem:split}, Theorem~\ref{thm:cc}).  Outputs are in \texttt{code/*.out}.\par}
+\texttt{code/startend.py} (Theorem~\ref{thm:se});
+\texttt{lean/} (Lemma~\ref{lem:split}, Theorems~\ref{thm:cc} and~\ref{thm:se}).  Outputs are in \texttt{code/*.out}.\par}
 
 \section*{Provenance}
 This work was carried out in the Tarab AI lab; the experiment was designed and
 operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
 are due to Claude.  The conjecture, the halving counterexample and Theorem~\ref{thm:dec} come
-from working notes of 17--19 December 2026; the code for this paper was rewritten independently
+from working notes of 17--19 December 2026;
+Theorem~\ref{thm:se} comes from a parallel session's notes of 19 December 2026; the code for this paper was rewritten independently
 for review.  The statements that halving holds for $13$ points for $k=6$, that the
 two-colouring of $H(P)$ exists for every signotope with at most $11$ points, and the unrestricted
 $16$-point run mentioned after Theorem~\ref{thm:hex}, rest on the earlier code only.
