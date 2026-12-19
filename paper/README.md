@@ -17,6 +17,10 @@ this paper was rewritten from scratch for review on 19 Dec 2026 (`code/es/review
   Corollary 12 (Σ_p 2^(−G(p)) ≤ 2^(O(√(g log g)))) is new here.
 - Fractional halving (Propositions 18–19), from note 345: the implication proved by hand; the 16-point certificate
   recomputed (LP plus exact rational check) and printed as Table 2.
+- Section 8 (split polygons), from note 345 §5: level count (Proposition 22, inside Baek–Balko's argument), level-form
+  conjecture (Conjecture 23), level K (Proposition 24, proof rewritten), the 7-vertex colouring with no valid splitting,
+  the refuted doubling lemma, and the unique-minimum doubling (Proposition 25, proof rewritten). All recomputed
+  (`gons_section5.py`, `doubling7.py`, `uniqmin.py`, `levelform*.py`).
 - The framing as a localized extremal result (Malec–Tompkins 2023).
 ## Checks
 - 16-point counterexample: exact integer arithmetic, all 2^16 colourings (`counterexample16.py`).

@@ -1,0 +1,4 @@
+(1),(2): level count and 'at most one vertex with Hs = aE' hold on 1055618 colourings (all on 3..6, random on 7..10)
+(3) Hs = [5, 5, 5, 5, 5, 5, 5] aE = [1, 2, 3, 4, 3, 2, 3]
+    valid partitions: 0 (of 126)
+(4) convex polygons: largest convex subset 3 (the point (2,1/2) is inside the triangle); longest cap ending at each point: [1, 2, 3, 3] ; points ending a 3-cap: 2 > C(2,2) = 1

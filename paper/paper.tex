@@ -1,4 +1,4 @@
-% Draft 3, 2026-12-19.
+% Draft 4, 2026-12-19.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -47,7 +47,9 @@ Erd\H{o}s--Szekeres conjecture is equivalent to a weighted inequality of the sam
 deduce $\sum_p2^{-G(p)}\le2^{O(\sqrt{g\log g})}$ with $g=\max G$.  We also show that the natural inductive
 strengthening fails: there are $16$ points in general position with no convex hexagon that are
 not the union of two sets without a convex pentagon.  We give integer coordinates, and show
-that a fractional splitting of them exists.
+that a fractional splitting of them exists.  For the split polygons of Baek and Balko we state a
+level-by-level form of the localized inequality, prove its extreme levels, and show that two
+natural inductive approaches to it fail.
 \end{abstract}
 
 \maketitle
@@ -120,6 +122,12 @@ convex $(k-1)$-gon.  This is true for $k\le 5$ and false for $k=6$: we give $16$
 integer coordinates, no convex hexagon, and no such splitting.  A fractional form of halving
 would still imply Conjecture~\ref{conj:kes}, and it holds for those $16$ points
 (Propositions~\ref{prop:frac} and~\ref{prop:frac16}).
+\item \textbf{Split polygons} (Section~\ref{sec:split}, from the parallel session's notes,
+checked here).  For the split polygons of Baek and Balko, a level-by-level conjecture
+(Conjecture~\ref{conj:level}) that implies the localized inequality, with its two extreme levels
+proved and no counterexample in targeted searches; two natural inductive routes to it are refuted
+by $7$-vertex examples, and one case of the doubling route is proved
+(Proposition~\ref{prop:uniqmin}).
 \item \textbf{Structure} (Section~\ref{sec:structure}).  Conjecture~\ref{conj:kes} says more
 than the Erd\H{o}s--Szekeres conjecture applied to every subset, and a minimal counterexample has
 a rigid form.
@@ -418,15 +426,7 @@ not.
 
 The same blow-up applied to the split polygons of Baek and Balko~\cite{BB25}, together with their
 counting theorem, gives $\sum_v\binom{d_v}{\lfloor d_v/2\rfloor}\le2^{K-1}$ for every colouring of
-triples, as note 345 shows; we have not rechecked that case.  Note 345 also reduces
-the Kraft inequality to a \emph{doubling lemma} (a point that lies only on small polygons can be
-replaced by two twins, leaving the other values unchanged and without lowering the sum), and
-then refutes that lemma for split polygons with a $7$-vertex colouring found by a targeted local
-search, after the lemma had passed all colourings on $6$ vertices and all random tests.  We
-recomputed the counterexample with our own code (\texttt{code/doubling7.py}): with the colouring
-of note 345, the leftmost deficient vertex and the next one admit no doubling rule, consistent or
-not, that leaves the other values unchanged.  We do not use the lemma.
-A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
+triples, as note 345 shows; we have not rechecked that case.  A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
 both for its leftmost and for its rightmost point, the two clusters share one slack.
 
 \section{Separated-decomposable sets}\label{sec:dec}
@@ -720,6 +720,117 @@ for every $q$, so $f(P)\le 1+2^{1-g}$.  All terms of $f(P)$ are multiples of $2^
 $f(P)>1$, so $f(P)\ge 1+2^{1-g}$.
 \end{proof}
 
+\section{Split polygons}\label{sec:split}
+
+Baek and Balko~\cite{BB25} relax convex polygons to \emph{split polygons}, which make sense for
+every colouring of triples.  In the notation of Section~\ref{sec:cc}, a split polygon is a
+$1$-path $R$ and a $0$-path $B$ with the same last vertex; its size is $|R|+|B|-2$.  Let $s(v)$ be
+the largest size of a split polygon containing $v$ (with $s(v)=1$ if $|V|=1$), $K=\max_vs(v)$,
+$d(v)=K-s(v)$, and let $e(v)$ be the largest length of a $1$-path ending at $v$.  Baek and Balko
+prove $|V|\le2^{K-1}$.  The localized form $\sum_v2^{1-s(v)}\le1$ is open.  The results of this
+section are from the parallel session's note 345; we checked each of them by hand or with our own
+code (\texttt{code/gons.py}, which we validated against a brute force over all pairs of paths and
+against the counting theorem on every colouring with at most $6$ vertices).
+
+\begin{proposition}[level count]\label{prop:levelcount}
+For every $i$, the number of vertices with $e(v)=i$ is at most $\binom{K-1}{i-1}$.  Equivalently
+$\sum_v\lambda^{e(v)-1}(1-\lambda)^{K-e(v)}\le1$ for $\lambda\in[0,1]$.
+\end{proposition}
+
+This is contained in Baek and Balko's argument (the diagram of $v$ has width $e(v)-1$, and at most
+$\binom{K-1}{i-1}$ diagrams of that width fit), as note 345 observes; we confirmed it on every
+colouring with at most $6$ vertices and on $6000$ random ones with $7$ to $10$
+(\texttt{code/gons\_section5.py}).  It is special to split polygons: for the convex polygons of
+the four points $(0,0),(1,2),(2,\tfrac12),(4,0)$ we have $K=3$, yet two points end a cap of three
+points, against $\binom22=1$.
+
+\begin{conjecture}[level form; note 345]\label{conj:level}
+For every colouring of triples and every $1\le l\le K$,
+\[
+  \sum_v\binom{d(v)}{l-e(v)}\;\le\;\binom{K-1}{l-1}.
+\]
+\end{conjecture}
+
+Multiplying by $\lambda^{l-1}(1-\lambda)^{K-l}$ and summing over $l$ gives
+$\sum_v\lambda^{e(v)-1}(1-\lambda)^{s(v)-e(v)}\le1$, which has the shape of Theorem~\ref{thm:se},
+and at $\lambda=\tfrac12$ is the localized form $\sum_v2^{1-s(v)}\le1$.  With every $d(v)=0$ it
+is Proposition~\ref{prop:levelcount}.  By Pascal's rule, if it holds for $K$ it holds with $K+1$
+in place of $K$.  Level $l=1$ is trivial (only the first vertex has $e=1$).  Level $l=K$ says that
+at most one vertex has $s(v)=e(v)$:
+
+\begin{proposition}\label{prop:levelK}
+At most one vertex has $s(v)=e(v)$.
+\end{proposition}
+
+\begin{proof}
+For $v$ other than the first vertex, $s(v)\ge e(v)+b(v)-2$, where $b(v)\ge2$ is the largest length
+of a $0$-path ending at $v$: take a longest $1$-path and a longest $0$-path ending at $v$.  Suppose
+$u<v$ both have $s=e$.  Then $b(v)=2$, so no triple ending at $v$ has colour $0$.  Hence a longest
+$1$-path ending at $u$, followed by $v$, is a $1$-path; with the $0$-path $(u,v)$ it forms a split
+polygon through $u$ of size $e(u)+1>s(u)$, a contradiction.
+\end{proof}
+
+We tested Conjecture~\ref{conj:level} beyond what note 345 did, aiming at the cases where it is
+tight (\texttt{code/levelform*.py}): $2000$ random colourings for each of $7$ to $10$ vertices
+(also with $K+1$, $K+2$ in place of $K$), simulated annealing on the interior levels for $7$ to
+$10$ vertices, and about $25{,}000$ colourings on or next to tight ones ($|V|=2^{K-1}$ for
+$K=4,5,6$), reached by a walk through tight colourings that starts from a blow-up of a
+monochromatic path, with single recolourings and vertex deletions.  We found no counterexample,
+and equality on interior levels is common.  We did not find the level form in the literature.
+
+Two natural routes to Conjecture~\ref{conj:level} are closed.
+
+\emph{Splitting.}  An induction like that of Theorem~\ref{thm:se} needs a partition $V=U\sqcup W$
+with $e$ dropping and $s-e$ not increasing on $W$, and $e$ not increasing and $s-e$ dropping on
+$U$ (computed inside the parts).  For the colouring of the triples of $\{0,\dots,6\}$ that, in
+lexicographic order with $+$ for $1$ and $-$ for $0$, reads
+\texttt{+---++--+----+-+---+-+-+------+--++}, all $s(v)=5$ and none of the $126$ partitions works
+(found by note 345, recomputed in \texttt{code/gons\_section5.py}).
+
+\emph{Doubling.}  Note 345 reduces the localized inequality to a \emph{doubling lemma}: a vertex
+with $s(v)<K$ can be replaced by two adjacent twins (triples with one twin keep their colour;
+those with both get colours chosen by a rule) so that the other values of $s$ are unchanged, the
+twins get at most $s(v)+1$, and the sum does not drop.  Iterating ends at a tight colouring.  The
+lemma is false: for the colouring \texttt{-+-+--++++--+-+-++++--++-++++----+-} (same convention),
+$s=(5,5,6,6,6,6,6)$, and neither vertex $0$ nor vertex $1$ can be doubled by any rule without
+changing the other's value (found by note 345 with a targeted search, after the lemma had passed
+every colouring on $6$ vertices and all random tests; recomputed in \texttt{code/doubling7.py}).
+What survives is the case of a unique minimum:
+
+\begin{proposition}\label{prop:uniqmin}
+If the minimum $h$ of $s$ is attained at a single vertex $v$ and $h<K$, then giving every triple
+$(z,v',v'')$ colour $0$ and every triple $(v',v'',w)$ colour $1$ doubles $v$ with every other value
+of $s$ unchanged and both twins at most $h+1$.  Hence, among counterexamples to the localized
+inequality for split polygons with a given $K$, one with the most vertices has its minimum of $s$
+attained at least twice.
+\end{proposition}
+
+\begin{proof}
+The twins are adjacent, so a path containing both has them consecutive.  A $1$-path containing
+both cannot have a predecessor $z$ (the triple $(z,v',v'')$ has colour $0$), so it starts with
+them; likewise a $0$-path containing both ends with them.  Consider a split polygon $(R,B)$ through
+both twins.  If one path contains both, it is an old path through $v$ with $v$ doubled, except
+when $R=(v',v'')$ and $B$ ends with $v',v''$; in that case the size is $|B|$, and replacing $R$ by
+the two-point path from the predecessor of $v$ on the old $B$ (if any) shows that it is at most one
+more than the size of an old split polygon through $v$.  In every case the size is at most $h+1$.
+If neither path contains both, the apex is not a twin, and identifying the twins gives an old split
+polygon through $v$ of the same size, at most $h$.  Split polygons through at most one twin are
+old ones through $v$, and old split polygons survive with $v$ replaced by $v'$.  Since every other
+vertex $u$ has $s(u)\ge h+1$, its value is unchanged, and the twins have at most $h+1$.
+
+The sum $\sum2^{1-s}$ loses $2^{1-h}$ and gains at least $2\cdot2^{-h}$, so it does not drop, and
+$K$ is unchanged.  A counterexample with a unique minimum below $K$ therefore yields one with
+more vertices and the same $K$ (and a counterexample cannot have all $s=K$, since then the sum is
+$|V|2^{1-K}\le1$).  The number of vertices is bounded by $2^{K-1}$.
+\end{proof}
+
+We checked Proposition~\ref{prop:uniqmin} on all $55{,}100$ colourings with at most $6$ vertices
+that have a unique minimum below $K$ (\texttt{code/uniqmin.py}).  Exact halving (two classes, every
+$s$ smaller inside its class) would also prove the localized inequality by induction.  It fails
+for convex polygons (Theorem~\ref{thm:halving}); for split polygons it is open, and note 345
+reports that local searches minimising the number of halvings on $6$ to $9$ vertices never
+reached zero.
+
 \section{Further remarks and questions}
 
 \begin{enumerate}
@@ -729,29 +840,10 @@ $2^{O(\sqrt{g\log g})}$.  Is there a truly local version of Suk's theorem,
 $\sum_p 2^{-(1+o(1))G(p)}\le1$ with the $o(1)$ depending on $G(p)$ only?
 Conjecture~\ref{conj:binom} would give the base $4$ with the binomial correction.
 \item Fractional halving (Proposition~\ref{prop:frac}) is open, and would prove
-Conjecture~\ref{conj:kes}.  The experience of note 345 is a warning about evidence: in this
+Conjecture~\ref{conj:kes}.  For split polygons, Conjecture~\ref{conj:level} and exact halving are
+open (Section~\ref{sec:split}).  The experience of note 345 is a warning about evidence: in this
 problem exhaustive checks up to $6$ points and random tests accepted statements that targeted
 searches refuted quickly.
-\item \emph{Split polygons.}  For a colouring of triples, call a $1$-path $R$ and a $0$-path $B$
-with the same last vertex a split polygon of size $|R|+|B|-2$ (Baek and Balko~\cite{BB25}), let
-$H(v)$ be the largest size of one containing $v$, and $K=\max_vH(v)$.  Their counting theorem
-gives $|V|\le2^{K-1}$.  The analogous localized inequality $\sum_v2^{1-H(v)}\le1$ holds for all
-colourings on at most $6$ vertices (exhaustive) and on random ones with up to $8$; we have no
-proof.  Note 345 proposes a stronger \emph{level form}: with $e(v)$ the longest $1$-path ending at
-$v$ and $d(v)=K-H(v)$,
-\[
-  \sum_v\binom{d(v)}{l-e(v)}\le\binom{K-1}{l-1}\qquad(1\le l\le K),
-\]
-which summed over $l$ is $\sum_v2^{1-H(v)}\le1$ and, weighted by $\lambda^{l-1}(1-\lambda)^{K-l}$,
-gives $\sum_v\lambda^{e(v)-1}(1-\lambda)^{H(v)-e(v)}\le1$, of the same shape as
-Theorem~\ref{thm:se}.  Note 345 proves it at $l=1$ and $l=K$ and checked it on all colourings on
-$6$ vertices.  We tested it further with our own code, aiming at the cases where it is tight
-(\texttt{code/levelform*.py}): $2000$ random colourings for each of $7$ to $10$ vertices (also
-with $K$ replaced by $K+1$, $K+2$), simulated annealing on the interior levels for $7$ to $10$
-vertices, and about $25{,}000$ colourings on or next to tight ones ($|V|=2^{K-1}$, $K=4,5,6$),
-reached by a walk through tight colourings from a blow-up of a monochromatic path, with single
-flips and vertex deletions.  We found no counterexample, and equality on interior levels is
-common.  We found the level form nowhere in the literature.
 \item The smallest counterexample to halving for $k=6$: $14$, $15$ or $16$ points.
 \item Stronger forms we tested and found false: a single straight line meeting every member of
 $H(P)$ on both sides (false for the classical $32$-point set); an outside viewpoint from which
@@ -770,6 +862,7 @@ there is no split $k$-gon (false for an $8$-point pentagon-free set).
 \texttt{code/blowup\_geo.py} (Theorem~\ref{thm:blowconv});
 \texttt{code/fractional16.py} (Proposition~\ref{prop:frac16});
 \texttt{code/gons.py}, \texttt{code/gons\_sanity.py}, \texttt{code/doubling7.py},
+\texttt{code/gons\_section5.py}, \texttt{code/uniqmin.py},
 \texttt{code/levelform.py}, \texttt{code/levelform\_tight.py}, \texttt{code/levelform\_tightwalk.py}
 (split polygons, the doubling counterexample and the level form);
 \texttt{lean/} (Lemma~\ref{lem:split}, Theorems~\ref{thm:cc} and~\ref{thm:se}).  Outputs are in \texttt{code/*.out}.\par}
@@ -780,7 +873,7 @@ operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computation
 are due to Claude.  The conjecture, the halving counterexample and Theorem~\ref{thm:dec} come
 from working notes of 17--19 December 2026;
 Theorem~\ref{thm:se}, the blow-up theorems of Section~\ref{sec:blowup} (except
-Corollary~\ref{cor:suk}) and fractional halving with the certificate of Table~\ref{tab:frac} come
+Corollary~\ref{cor:suk}), the results and conjecture of Section~\ref{sec:split} and fractional halving with the certificate of Table~\ref{tab:frac} come
 from a parallel session's notes of 19 December 2026 (note 345 of the project), and were checked
 for this paper by hand and with independent code; the code for this paper was rewritten independently
 for review.  The statements that halving holds for $13$ points for $k=6$, that the
