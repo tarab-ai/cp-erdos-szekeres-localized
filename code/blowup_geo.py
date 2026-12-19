@@ -64,19 +64,20 @@ def blowup(P,K):
             eps=F(1,10**6); eta=F(1,10**9*(M+1)*mx)
             out.append((p[0]+eta*eps*u, p[1]+eta*(v+M*u)))
     return out, G
-random.seed(int(sys.argv[1]) if len(sys.argv)>1 else 1)
-tests=0; sizes=[]; hits=0
-for trial in range(int(sys.argv[2]) if len(sys.argv)>2 else 40):
-    n=random.randint(3,8)
-    P=[(random.randint(0,200),random.randint(0,200)) for _ in range(n)]
-    if len(set(x for x,_ in P))<n or any(orient(*t)==0 for t in itertools.combinations(P,3)): continue
-    G=G_each(P)
-    for extra in (0,1,2,3,4):
-        K=max(G)+extra
-        B,_=blowup(P,K)
-        if len(set(x for x,_ in B))<len(B) or any(orient(*t)==0 for t in itertools.combinations(B,3)):
-            print("degenerate blow-up, skipped"); continue
-        g=largest_convex(B); tests+=1; sizes.append(len(B)); hits+= (g==K)
-        weight=sum(comb(K-gp,(K-gp)//2) for gp in G)
-        if g>K: print("FAIL",P,K,g); sys.exit(1)
-print("blow-ups tested:",tests,"; none has K+1 points in convex position; blow-up sizes up to",max(sizes),"; largest convex = K in",hits,"cases")
+if __name__=='__main__':
+    random.seed(int(sys.argv[1]) if len(sys.argv)>1 else 1)
+    tests=0; sizes=[]; hits=0
+    for trial in range(int(sys.argv[2]) if len(sys.argv)>2 else 40):
+        n=random.randint(3,8)
+        P=[(random.randint(0,200),random.randint(0,200)) for _ in range(n)]
+        if len(set(x for x,_ in P))<n or any(orient(*t)==0 for t in itertools.combinations(P,3)): continue
+        G=G_each(P)
+        for extra in (0,1,2,3,4):
+            K=max(G)+extra
+            B,_=blowup(P,K)
+            if len(set(x for x,_ in B))<len(B) or any(orient(*t)==0 for t in itertools.combinations(B,3)):
+                print("degenerate blow-up, skipped"); continue
+            g=largest_convex(B); tests+=1; sizes.append(len(B)); hits+= (g==K)
+            weight=sum(comb(K-gp,(K-gp)//2) for gp in G)
+            if g>K: print("FAIL",P,K,g); sys.exit(1)
+    print("blow-ups tested:",tests,"; none has K+1 points in convex position; blow-up sizes up to",max(sizes),"; largest convex = K in",hits,"cases")

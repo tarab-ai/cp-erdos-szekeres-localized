@@ -1,0 +1,5 @@
+brute-force Hs mismatches in 300 random colourings: 0
+n=3: counting theorem holds for all 2 colourings
+n=4: counting theorem holds for all 16 colourings
+n=5: counting theorem holds for all 1024 colourings
+n=6: counting theorem holds for all 1048576 colourings

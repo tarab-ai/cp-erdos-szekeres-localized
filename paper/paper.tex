@@ -420,10 +420,13 @@ The same blow-up applied to the split polygons of Baek and Balko~\cite{BB25}, to
 counting theorem, gives $\sum_v\binom{d_v}{\lfloor d_v/2\rfloor}\le2^{K-1}$ for every colouring of
 triples, as note 345 shows; we have not rechecked that case.  Note 345 also reduces
 the Kraft inequality to a \emph{doubling lemma} (a point that lies only on small polygons can be
-replaced by two twins, leaving the other values unchanged and without lowering the sum); it later
-reports a counterexample to that lemma for split polygons on $7$ vertices, found by a targeted
-local search after it had passed all colourings on $6$ vertices and all random tests.  We have
-not checked the counterexample, and we do not rely on the lemma.  A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
+replaced by two twins, leaving the other values unchanged and without lowering the sum), and
+then refutes that lemma for split polygons with a $7$-vertex colouring found by a targeted local
+search, after the lemma had passed all colourings on $6$ vertices and all random tests.  We
+recomputed the counterexample with our own code (\texttt{code/doubling7.py}): with the colouring
+of note 345, the leftmost deficient vertex and the next one admit no doubling rule, consistent or
+not, that leaves the other values unchanged.  We do not use the lemma.
+A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
 both for its leftmost and for its rightmost point, the two clusters share one slack.
 
 \section{Separated-decomposable sets}\label{sec:dec}
@@ -729,9 +732,26 @@ Conjecture~\ref{conj:binom} would give the base $4$ with the binomial correction
 Conjecture~\ref{conj:kes}.  The experience of note 345 is a warning about evidence: in this
 problem exhaustive checks up to $6$ points and random tests accepted statements that targeted
 searches refuted quickly.
-\item For split polygons in the sense of Baek and Balko~\cite{BB25} the analogous localized
-inequality holds for all colourings on at most $6$ vertices (exhaustive) and on random ones
-with up to $8$; we have no proof.
+\item \emph{Split polygons.}  For a colouring of triples, call a $1$-path $R$ and a $0$-path $B$
+with the same last vertex a split polygon of size $|R|+|B|-2$ (Baek and Balko~\cite{BB25}), let
+$H(v)$ be the largest size of one containing $v$, and $K=\max_vH(v)$.  Their counting theorem
+gives $|V|\le2^{K-1}$.  The analogous localized inequality $\sum_v2^{1-H(v)}\le1$ holds for all
+colourings on at most $6$ vertices (exhaustive) and on random ones with up to $8$; we have no
+proof.  Note 345 proposes a stronger \emph{level form}: with $e(v)$ the longest $1$-path ending at
+$v$ and $d(v)=K-H(v)$,
+\[
+  \sum_v\binom{d(v)}{l-e(v)}\le\binom{K-1}{l-1}\qquad(1\le l\le K),
+\]
+which summed over $l$ is $\sum_v2^{1-H(v)}\le1$ and, weighted by $\lambda^{l-1}(1-\lambda)^{K-l}$,
+gives $\sum_v\lambda^{e(v)-1}(1-\lambda)^{H(v)-e(v)}\le1$, of the same shape as
+Theorem~\ref{thm:se}.  Note 345 proves it at $l=1$ and $l=K$ and checked it on all colourings on
+$6$ vertices.  We tested it further with our own code, aiming at the cases where it is tight
+(\texttt{code/levelform*.py}): $2000$ random colourings for each of $7$ to $10$ vertices (also
+with $K$ replaced by $K+1$, $K+2$), simulated annealing on the interior levels for $7$ to $10$
+vertices, and about $25{,}000$ colourings on or next to tight ones ($|V|=2^{K-1}$, $K=4,5,6$),
+reached by a walk through tight colourings from a blow-up of a monochromatic path, with single
+flips and vertex deletions.  We found no counterexample, and equality on interior levels is
+common.  We found the level form nowhere in the literature.
 \item The smallest counterexample to halving for $k=6$: $14$, $15$ or $16$ points.
 \item Stronger forms we tested and found false: a single straight line meeting every member of
 $H(P)$ on both sides (false for the classical $32$-point set); an outside viewpoint from which
@@ -749,6 +769,9 @@ there is no split $k$-gon (false for an $8$-point pentagon-free set).
 \texttt{code/localbinom\_box.py} (Theorem~\ref{thm:box});
 \texttt{code/blowup\_geo.py} (Theorem~\ref{thm:blowconv});
 \texttt{code/fractional16.py} (Proposition~\ref{prop:frac16});
+\texttt{code/gons.py}, \texttt{code/gons\_sanity.py}, \texttt{code/doubling7.py},
+\texttt{code/levelform.py}, \texttt{code/levelform\_tight.py}, \texttt{code/levelform\_tightwalk.py}
+(split polygons, the doubling counterexample and the level form);
 \texttt{lean/} (Lemma~\ref{lem:split}, Theorems~\ref{thm:cc} and~\ref{thm:se}).  Outputs are in \texttt{code/*.out}.\par}
 
 \section*{Provenance}

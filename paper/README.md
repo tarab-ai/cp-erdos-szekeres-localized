@@ -28,7 +28,11 @@ this paper was rewritten from scratch for review on 19 Dec 2026 (`code/es/review
 - Theorem 10: 240 geometric blow-ups in exact arithmetic, none with K + 1 points in convex position (`blowup_geo.py`).
 - Proposition 19: `fractional16.py` (739 pentagon-free 8-sets; coverage exactly 1/2).
 - Proofs of Theorem 14 (decomposable) and Propositions 20–21 checked by hand.
-- Not rechecked: note 345's blow-up for Baek–Balko split polygons, and its doubling lemma (which note 345 later reports refuted for split polygons on 7 vertices; not relied on).
+- Not rechecked: note 345's blow-up for Baek–Balko split polygons, and its doubling lemma.
+- Doubling lemma: note 345's 7-vertex counterexample recomputed (`doubling7.py`, gon code checked by brute force and by
+  the counting theorem on all colourings of ≤ 6 vertices, `gons_sanity.py`). Not used.
+- Level-form conjecture (note 345): random 7–10 vertices, annealing 7–10, ~25,000 tight/near-tight colourings on 8, 16,
+  32 vertices (`levelform*.py`): no counterexample. Stated in the remarks as a conjecture; no prior art found.
 ## Prior-work search
 19 Dec 2026: Malec–Tompkins, Localized versions of extremal problems (EJC 2023): localized ES for sequences and perfect
 graphs, no convex polygons. Baek–Balko (SoCG 2025), Fox–Pach–Sudakov–Suk (2012), Holmsen–Mojarrad–Pach–Tardos (2020),

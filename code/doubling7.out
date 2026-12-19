@@ -1,0 +1,3 @@
+Hs = [5, 5, 6, 6, 6, 6, 6] aE = [1, 2, 2, 3, 4, 4, 4]
+vertex 0 (Hs=5): 64 consistent rules of 64; rules satisfying the lemma's conclusion: 0 consistent, 0 inconsistent
+vertex 1 (Hs=5): 12 consistent rules of 64; rules satisfying the lemma's conclusion: 0 consistent, 0 inconsistent

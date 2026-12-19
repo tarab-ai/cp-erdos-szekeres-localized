@@ -1,0 +1,4 @@
+random n=7: 2000 colourings (K = max Hs, +1, +2), max score 1.0000, score 1 in 66
+random n=8: 2000 colourings (K = max Hs, +1, +2), max score 1.0000, score 1 in 28
+random n=9: 2000 colourings (K = max Hs, +1, +2), max score 1.0000, score 1 in 36
+random n=10: 2000 colourings (K = max Hs, +1, +2), max score 1.0000, score 1 in 19
