@@ -9,3 +9,4 @@ N=9 k=6 solver=cadical195 clauses=3112 UNSAT (halving holds) time=0.0s
 N=10 k=6 solver=cadical195 clauses=5594 UNSAT (halving holds) time=0.0s
 N=11 k=6 solver=cadical195 clauses=9538 UNSAT (halving holds) time=2.5s
 N=12 k=6 solver=cadical195 clauses=15644 UNSAT (halving holds) time=345.4s
+N=13 k=6 stopped by hand after 5 minutes (not needed: the working notes cover 13; see paper)
