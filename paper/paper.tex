@@ -419,9 +419,11 @@ not.
 The same blow-up applied to the split polygons of Baek and Balko~\cite{BB25}, together with their
 counting theorem, gives $\sum_v\binom{d_v}{\lfloor d_v/2\rfloor}\le2^{K-1}$ for every colouring of
 triples, as note 345 shows; we have not rechecked that case.  Note 345 also reduces
-Conjecture~\ref{conj:kes} to a \emph{doubling lemma} (a point that lies only on small polygons can
-be replaced by two twins without lowering $\sum_p2^{1-G(p)}$), which it has tested but not
-proved.  A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
+the Kraft inequality to a \emph{doubling lemma} (a point that lies only on small polygons can be
+replaced by two twins, leaving the other values unchanged and without lowering the sum); it later
+reports a counterexample to that lemma for split polygons on $7$ vertices, found by a targeted
+local search after it had passed all colourings on $6$ vertices and all random tests.  We have
+not checked the counterexample, and we do not rely on the lemma.  A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
 both for its leftmost and for its rightmost point, the two clusters share one slack.
 
 \section{Separated-decomposable sets}\label{sec:dec}
@@ -723,8 +725,10 @@ Conjecture~\ref{conj:kes}.  Corollary~\ref{cor:suk} has base $2$ but a global er
 $2^{O(\sqrt{g\log g})}$.  Is there a truly local version of Suk's theorem,
 $\sum_p 2^{-(1+o(1))G(p)}\le1$ with the $o(1)$ depending on $G(p)$ only?
 Conjecture~\ref{conj:binom} would give the base $4$ with the binomial correction.
-\item Fractional halving (Proposition~\ref{prop:frac}) and the doubling lemma of note 345 are
-both open; either would prove Conjecture~\ref{conj:kes}.
+\item Fractional halving (Proposition~\ref{prop:frac}) is open, and would prove
+Conjecture~\ref{conj:kes}.  The experience of note 345 is a warning about evidence: in this
+problem exhaustive checks up to $6$ points and random tests accepted statements that targeted
+searches refuted quickly.
 \item For split polygons in the sense of Baek and Balko~\cite{BB25} the analogous localized
 inequality holds for all colourings on at most $6$ vertices (exhaustive) and on random ones
 with up to $8$; we have no proof.
