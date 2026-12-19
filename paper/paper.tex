@@ -1,4 +1,4 @@
-% Draft 1, 2026-12-19.
+% Draft 3, 2026-12-19.
 \documentclass[11pt]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -24,6 +24,7 @@
 % END release-stamp
 
 
+\emergencystretch=3em
 \begin{document}
 
 \begin{abstract}
@@ -40,9 +41,13 @@ one colour starting at $p$ and of the other colour ending at $p$, which is tight
 The proofs are short splitting arguments and are formalized in Lean.  For point sets it gives the unconditional localized bound
 $\sum_p 4^{1-G(p)}\le 1$.  We prove the conjectured base-$2$ inequality for
 separated-decomposable sets, and we verify it by computer for every hexagon-free configuration
-(every signotope without a convex hexagon).  We also show that the natural inductive
+(every signotope without a convex hexagon).  Using a blow-up argument from a parallel session, which we check and include, we prove
+$\sum_p\binom{d_p}{\lfloor d_p/2\rfloor}\le\mathrm{ES}(K+1)-1$ with $d_p=K-G(p)$, so that the
+Erd\H{o}s--Szekeres conjecture is equivalent to a weighted inequality of the same shape, and
+deduce $\sum_p2^{-G(p)}\le2^{O(\sqrt{g\log g})}$ with $g=\max G$.  We also show that the natural inductive
 strengthening fails: there are $16$ points in general position with no convex hexagon that are
-not the union of two sets without a convex pentagon.  We give integer coordinates.
+not the union of two sets without a convex pentagon.  We give integer coordinates, and show
+that a fractional splitting of them exists.
 \end{abstract}
 
 \maketitle
@@ -94,6 +99,14 @@ monotone paths of the two colours through $p$; Theorem~\ref{thm:se} sharpens thi
 starting and ending at $p$.  For point sets (cups and caps) this gives
 $\sum_p 2^{2-c(p)-d(p)}\le 1$ and hence the unconditional localized bound
 $\sum_p 4^{1-G(p)}\le 1$ (Corollary~\ref{cor:base4}).
+\item \textbf{Weighted forms by blow-up} (Section~\ref{sec:blowup}, from a parallel session's
+notes, checked here).  An exact local cups--caps theorem
+$\sum_v\binom{x_v+y_v}{x_v}\le\binom{A+U-2}{A-1}$ (Theorem~\ref{thm:box}); for point sets
+$\sum_p\binom{d_p}{\lfloor d_p/2\rfloor}\le\mathrm{ES}(K+1)-1$ with $d_p=K-G(p)$
+(Theorem~\ref{thm:blowconv}), so that the Erd\H{o}s--Szekeres conjecture is equivalent to a
+weighted inequality close to Conjecture~\ref{conj:kes} (Corollary~\ref{cor:esequiv}); and the
+unconditional base-$2$ bound $\sum_p2^{-G(p)}\le2^{O(\sqrt{g\log g})}$, $g=\max G$
+(Corollary~\ref{cor:suk}).
 \item \textbf{Separated-decomposable sets} (Theorem~\ref{thm:dec}).  Conjecture~\ref{conj:kes}
 holds for the class of sets built recursively by placing one set deep below and entirely to one
 side of another.  This class contains the cups--caps extremal sets of~\cite{ES35}.
@@ -104,7 +117,9 @@ $16$-point set with no convex hexagon every point lies on a convex pentagon.
 \item \textbf{Halving fails} (Theorem~\ref{thm:halving}).  A natural route to the
 conjecture would be: every set without a convex $k$-gon is the union of two sets without a
 convex $(k-1)$-gon.  This is true for $k\le 5$ and false for $k=6$: we give $16$ points with
-integer coordinates, no convex hexagon, and no such splitting.
+integer coordinates, no convex hexagon, and no such splitting.  A fractional form of halving
+would still imply Conjecture~\ref{conj:kes}, and it holds for those $16$ points
+(Propositions~\ref{prop:frac} and~\ref{prop:frac16}).
 \item \textbf{Structure} (Section~\ref{sec:structure}).  Conjecture~\ref{conj:kes} says more
 than the Erd\H{o}s--Szekeres conjecture applied to every subset, and a minimal counterexample has
 a rigid form.
@@ -113,8 +128,11 @@ a rigid form.
 We also state a sharper localized cups--caps conjecture with binomial weights
 (Conjecture~\ref{conj:binom}), which we have checked exhaustively on small cases.
 
-We did not find Conjecture~\ref{conj:kes}, the halving question, or Theorem~\ref{thm:cc} in the
-literature.  Our searches (December 2026) covered the papers cited here and the surveys they
+We did not find Conjecture~\ref{conj:kes}, the halving question, Theorem~\ref{thm:cc}, the
+weighted forms of Section~\ref{sec:blowup} or fractional halving in the literature.  Blowing up
+elements into blocks is a standard device, and Norin and Yuditsky~\cite{NY16} prove a bound
+for $\mathrm{ES}$ by assigning words to points, which is close in spirit to the prefix-code form
+of Conjecture~\ref{conj:kes}.  Our searches (December 2026) covered the papers cited here and the surveys they
 cite; that is evidence, not proof, of novelty.
 
 \section{Cups, caps and the localized cups--caps inequality}\label{sec:cc}
@@ -263,6 +281,148 @@ splitting of Lemma~\ref{lem:split} does not prove it: the induction needs, at ea
 splitting in which every point of $A$ has a smaller ratio $(c-1)/(c+d-2)$ than every point of $B$,
 and such splittings do not always exist (none exists for $9$ of $1500$ random point sets with $3$
 to $10$ points).
+
+\section{Weighted forms by blow-up}\label{sec:blowup}
+
+Replacing each element by a small block is a standard way to turn a counting theorem into a
+weighted one.  Applied to cups and caps, it gives an exact localized form of the cups--caps
+theorem and an equivalent weighted form of the Erd\H{o}s--Szekeres conjecture.  The theorems of
+this section and their proofs are due to the parallel working session mentioned in the
+provenance note (its note 345); we rewrote the proofs below after checking them, and we
+recomputed the evidence with independent code.
+
+\subsection{Colourings}
+Let $\chi$ be a colouring of the triples of $V$ as in Section~\ref{sec:cc}.  For each $v\in V$
+let $\Gamma_v$ be a colouring of the triples of a finite set $C_v$.  The \emph{blow-up} is the
+colouring $\chi^*$ of the triples of $V^*=\bigsqcup_v C_v$, ordered block by block in the order of
+$V$, in which a triple meeting three blocks $C_u,C_v,C_w$ gets $\chi(u,v,w)$, a triple inside $C_v$
+gets $\Gamma_v$, and a triple with two points $p<p'$ in $C_v$ and one point $z$ outside gets $0$ if
+$z$ is to the left and $1$ if $z$ is to the right.
+
+\begin{lemma}\label{lem:blow}
+In $\chi^*$, a $1$-path that is not inside one block has two or more points in a block only at its
+start, and a $0$-path that is not inside one block has two or more points in a block only at its
+end.  Contracting each block to its vertex maps $b$-paths of $\chi^*$ to $b$-paths of $\chi$.
+\end{lemma}
+
+\begin{proof}
+If consecutive points $p<p'$ of a $1$-path lie in $C_v$ and the path has a point $z$ before $p$
+outside $C_v$, then the triple $(z,p,p')$ would have colour $0$; so the points of the path in
+$C_v$ come first.  The $0$-path case is symmetric.  After contraction, consecutive triples meet
+three blocks and keep their colour.
+\end{proof}
+
+\begin{theorem}[local cups--caps theorem]\label{thm:box}
+Suppose $\chi$ has no $1$-path with more than $A$ points and no $0$-path with more than $U$
+points.  With $a_s,b_e$ as in Theorem~\ref{thm:se} put $x_v=A-a_s(v)$ and $y_v=U-b_e(v)$.  Then
+\[
+  \sum_{v\in V}\binom{x_v+y_v}{x_v}\;\le\;\binom{A+U-2}{A-1}.
+\]
+\end{theorem}
+
+\begin{proof}
+By the cups--caps theorem in the form of~\cite{FPSS12} (for colourings of triples), a colouring
+with no $1$-path of $a+1$ points and no $0$-path of $u+1$ points has at most
+$\binom{a+u-2}{a-1}$ points, and the bound is attained.  Let $\Gamma_v$ attain it with no
+$1$-path of $x_v+2$ points and no $0$-path of $y_v+2$ points, so $|C_v|=\binom{x_v+y_v}{x_v}$.  By
+Lemma~\ref{lem:blow}, a $1$-path of $\chi^*$ is a $1$-path inside some $C_q$ (at most $x_q+1$
+points) followed by the rest of a $1$-path of $\chi$ starting at $q$ (at most $a_s(q)-1$ further
+points), so it has at most $A$ points.  Likewise a $0$-path has at most $b_e(t)-1+y_t+1=U$
+points.  Applying the cups--caps theorem to $\chi^*$ gives the claim.
+\end{proof}
+
+Equality holds for a single point and for the extremal colourings.  Since $a_s\le c$ and $b_e\le
+d$, Theorem~\ref{thm:box} implies the same inequality with $c,d$ in place of $a_s,b_e$.  Letting
+$A,U\to\infty$ with $A/(A+U)\to\lambda$ recovers Theorem~\ref{thm:se}, since
+$\binom{x+y}{x}/\binom{A+U-2}{A-1}\to\lambda^{a_s-1}(1-\lambda)^{b_e-1}$.  We checked
+Theorem~\ref{thm:box} directly (not through the blow-up) on every colouring of the triples of a
+set of at most $6$ elements, with $A,U$ equal to the largest path lengths and up to two more:
+$9{,}446{,}580$ cases, no violation, equality in $68{,}364$ (\texttt{code/localbinom\_box.py}).
+
+\subsection{Convex polygons}
+For a point set $P$ and $K\ge\max_pG(p)$ put $d_p=K-G(p)$.
+
+\begin{theorem}\label{thm:blowconv}
+For every point set $P$ in general position with distinct $x$-coordinates and every
+$K\ge\max_pG(p)$,
+\[
+  \sum_{p\in P}\binom{d_p}{\lfloor d_p/2\rfloor}\;\le\;\mathrm{ES}(K+1)-1,
+\]
+where $\mathrm{ES}(n)$ is the least number of points in general position that always contain $n$
+in convex position.
+\end{theorem}
+
+\begin{proof}
+Put $x_p=\lfloor d_p/2\rfloor$, $y_p=\lceil d_p/2\rceil$, and let $X_p$ be a set of
+$\binom{x_p+y_p}{x_p}$ points with no cap of $x_p+2$ points and no cup of $y_p+2$ points
+(Erd\H{o}s--Szekeres~\cite{ES35}).  The map $(u,v)\mapsto(\varepsilon u,\,v+Mu)$ with $\varepsilon>0$
+and $M$ larger than every slope in $X_p$ preserves the order of $x$-coordinates and all
+orientations, so the image has the same cups and caps; for small $\varepsilon$ all its segments are
+nearly vertical with positive slope.  Shrink it and place it at $p$; call the result $C_p$, and let
+$P^*=\bigcup_pC_p$, perturbed slightly into general position if needed.  For $C_p$ small enough,
+a triple meeting three clusters has the orientation of the corresponding triple of $P$; and for
+$p<p'$ in $C_p$ and $z$ in another cluster, $(z,p,p')$ is a cup if $z$ is to the left and
+$(p,p',z)$ is a cap if $z$ is to the right, because $pp'$ is nearly vertical and points up.  So the
+cup/cap colouring of $P^*$ is a blow-up as above, with the colours of the mixed triples
+exchanged: a cup has two or more points of a cluster only at its end, a cap only at its start.
+
+Let $Q\subseteq P^*$ be in convex position, the union of a cup and a cap with common first point
+and common last point, and let $Q'\subseteq P$ be the set of clusters $Q$ meets.  If $|Q'|=1$ then
+$|Q|\le (x_p+1)+(y_p+1)-2=d_p\le K$.  Otherwise let $q$ and $t$ be the leftmost and rightmost
+points of $Q'$.  Contracting the cup and the cap of $Q$ gives a cup and a cap of $P$ from $q$ to
+$t$, so $Q'$ is in convex position and $|Q'|\le\min(G(q),G(t))$.  A cluster other than $C_q,C_t$
+contributes one point to the cup or the cap, and so to $Q$; the cap uses at most $x_q+1$ points of
+$C_q$ and the cup one; the cup uses at most $y_t+1$ points of $C_t$ and the cap one.  Hence
+\[
+  |Q|\le|Q'|+x_q+y_t\le|Q'|+\max(d_q,d_t)\le K,
+\]
+using $\lfloor d_q/2\rfloor+\lceil d_t/2\rceil\le\max(d_q,d_t)$ and
+$\max(d_q,d_t)=K-\min(G(q),G(t))$.  So $P^*$ has no $K+1$ points in convex position, and
+$|P^*|=\sum_p\binom{d_p}{\lfloor d_p/2\rfloor}\le\mathrm{ES}(K+1)-1$.
+\end{proof}
+
+We tested the construction in exact arithmetic (\texttt{code/blowup\_geo.py}): for $240$ pairs
+$(P,K)$ with $P$ random of $3$ to $8$ points and $K=\max G,\dots,\max G+4$, the blow-up (up to $56$
+points) never has $K+1$ points in convex position, and in $192$ cases it has $K$.
+
+\begin{corollary}\label{cor:esequiv}
+The Erd\H{o}s--Szekeres conjecture holds if and only if
+$\sum_p\binom{d_p}{\lfloor d_p/2\rfloor}\le2^{K-1}$ for every point set and every
+$K\ge\max_pG(p)$.
+\end{corollary}
+
+\begin{proof}
+One direction is Theorem~\ref{thm:blowconv} with $\mathrm{ES}(K+1)-1=2^{K-1}$.  For the other, a
+set with no convex $k$-gon has $G\le k-1$; take $K=k-1$, where every term is at least $1$.
+\end{proof}
+
+Conjecture~\ref{conj:kes} is the same statement with $2^{d_p}$ in place of
+$\binom{d_p}{\lfloor d_p/2\rfloor}$; the binomial weight is smaller than $2^{d_p}$ by a factor of
+order $\sqrt{d_p}$.
+Theorem~\ref{thm:blowconv} also gives an unconditional localized inequality in base $2$, with a
+global error factor; this consequence is ours.
+
+\begin{corollary}\label{cor:suk}
+Let $g=\max_pG(p)$.  Then $\sum_p 2^{-G(p)}\le 2^{O(\sqrt{g\log g})}$.
+\end{corollary}
+
+\begin{proof}
+Take $K=g$.  By Holmsen, Mojarrad, Pach and Tardos~\cite{HMPT20},
+$\mathrm{ES}(g+1)\le2^{g+O(\sqrt{g\log g})}$, and $\binom{d}{\lfloor d/2\rfloor}\ge2^d/(d+1)\ge
+2^{d}/(g+1)$.  So $2^{g}\sum_p2^{-G(p)}/(g+1)\le2^{g+O(\sqrt{g\log g})}$.
+\end{proof}
+
+Compare Corollary~\ref{cor:base4}, $\sum_p4^{1-G(p)}\le1$: Corollary~\ref{cor:suk} has the right
+base and loses a factor subexponential in the largest $G$, which Corollary~\ref{cor:base4} does
+not.
+
+The same blow-up applied to the split polygons of Baek and Balko~\cite{BB25}, together with their
+counting theorem, gives $\sum_v\binom{d_v}{\lfloor d_v/2\rfloor}\le2^{K-1}$ for every colouring of
+triples, as note 345 shows; we have not rechecked that case.  Note 345 also reduces
+Conjecture~\ref{conj:kes} to a \emph{doubling lemma} (a point that lies only on small polygons can
+be replaced by two twins without lowering $\sum_p2^{1-G(p)}$), which it has tested but not
+proved.  A steep blow-up cannot give the weight $2^{d_p}$ directly: when one polygon is largest
+both for its leftmost and for its rightmost point, the two clusters share one slack.
 
 \section{Separated-decomposable sets}\label{sec:dec}
 
@@ -453,6 +613,70 @@ optimization followed by exact rounding.  A random walk through $4{,}146$ realiz
 $16$-point order types starting from the classical constructions met only splittable ones, so
 counterexamples are far from the known extremal sets.
 
+\subsection{Fractional halving}
+Call $S\subseteq P$ \emph{good} if $G_S(p)<G_P(p)$ for every $p\in S$, that is, no point of $S$
+keeps one of its largest convex sets inside $S$.  Halving with the hypergraph $H(P)$ asks for two
+complementary good sets.  The following weaker form, due to the parallel working session (note
+345), still suffices.
+
+\begin{proposition}\label{prop:frac}
+If every point set $P$ with at least two points carries a probability distribution on good sets
+under which every point lies in the random set with probability at least $1/2$, then
+Conjecture~\ref{conj:kes} holds.
+\end{proposition}
+
+\begin{proof}
+Write $f(P)=\sum_p2^{1-G_P(p)}$ and induct on $|P|$; $f\le1$ for at most one point.  A good set is
+a proper subset, since $G_P(p)$ is attained inside $P$.  For $p\in S$ good,
+$2^{1-G_S(p)}\ge2\cdot2^{1-G_P(p)}$.  Hence
+$E[f(S)]\ge\sum_p\Pr[p\in S]\cdot2\cdot2^{1-G_P(p)}\ge f(P)$, and $E[f(S)]\le1$ by induction.
+\end{proof}
+
+By linear-programming duality the hypothesis says that for every weighting of $P$ some good set
+carries at least half of the weight.  For the set of Table~\ref{tab:pts} every $G(p)=5$, so the good
+sets are the pentagon-free subsets; they have at most $8$ points, so the coverage is at most
+$1/2$.  It is exactly $1/2$:
+
+\begin{proposition}\label{prop:frac16}
+The $16$ points of Table~\ref{tab:pts} have $739$ pentagon-free $8$-point subsets, and the
+distribution of Table~\ref{tab:frac} on $16$ of them covers every point with probability exactly
+$1/2$.
+\end{proposition}
+
+This was found by the parallel session and recomputed by us: the linear programme and an exact
+rational re-verification are in \texttt{code/fractional16.py}.  So the $16$-point set refutes
+halving but not its fractional form.  Whether fractional halving holds in general is open.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{cccccccc@{\qquad}r}
+\toprule
+\multicolumn{8}{c}{pentagon-free set (points of Table~\ref{tab:pts})} & weight$\times2248$\\
+\midrule
+1 & 2 & 3 & 4 & 5 & 7 & 15 & 16 & 119\\
+1 & 2 & 3 & 5 & 7 & 10 & 12 & 14 & 73\\
+1 & 2 & 8 & 9 & 10 & 12 & 14 & 16 & 106\\
+1 & 3 & 5 & 10 & 12 & 13 & 15 & 16 & 236\\
+1 & 3 & 7 & 8 & 9 & 10 & 11 & 14 & 214\\
+1 & 4 & 5 & 6 & 8 & 9 & 11 & 13 & 363\\
+1 & 5 & 7 & 8 & 11 & 14 & 15 & 16 & 13\\
+2 & 3 & 5 & 6 & 7 & 8 & 9 & 15 & 54\\
+2 & 3 & 5 & 6 & 8 & 9 & 10 & 15 & 15\\
+2 & 3 & 5 & 6 & 8 & 12 & 14 & 16 & 96\\
+2 & 3 & 5 & 9 & 11 & 13 & 15 & 16 & 74\\
+2 & 4 & 6 & 7 & 11 & 12 & 14 & 15 & 379\\
+2 & 4 & 8 & 10 & 12 & 13 & 15 & 16 & 208\\
+3 & 5 & 9 & 11 & 12 & 13 & 14 & 15 & 26\\
+3 & 6 & 7 & 9 & 10 & 13 & 14 & 16 & 217\\
+4 & 5 & 7 & 8 & 9 & 10 & 11 & 16 & 55\\
+\bottomrule
+\end{tabular}
+\caption{A distribution on pentagon-free subsets of the set of Table~\ref{tab:pts} covering every
+point with probability $1/2$.  The weights sum to $2248$ and every point is covered with total
+weight $1124$.}
+\label{tab:frac}
+\end{table}
+
 \section{Structure of the conjecture}\label{sec:structure}
 
 \begin{proposition}\label{prop:abstract}
@@ -494,17 +718,13 @@ $f(P)>1$, so $f(P)\ge 1+2^{1-g}$.
 \section{Further remarks and questions}
 
 \begin{enumerate}
-\item The parallel session's working notes (note 345 of the project) also derive, by replacing each
-point by a small cluster, exact weighted forms of the cups--caps and split-polygon counting
-theorems, and an equivalent form of the Erd\H{o}s--Szekeres conjecture with weights
-$\binom{d_p}{\lfloor d_p/2\rfloor}$, $d_p=K-G(p)$; and they show that the $16$-point set of
-Table~\ref{tab:pts} admits a fractional splitting (each point covered with probability exactly
-$1/2$ by pentagon-free subsets), which would suffice for the Kraft induction.  We have not
-checked those results and do not use them.
 \item The localized inequality with base $4$ (Corollary~\ref{cor:base4}) is proved; base $2$ is
-Conjecture~\ref{conj:kes}.  Is there a localized version of Suk's theorem, i.e.\
-$\sum_p 2^{-(1+o(1))G(p)}\le1$?  Conjecture~\ref{conj:binom} would give the base
-$4$ with the binomial correction.
+Conjecture~\ref{conj:kes}.  Corollary~\ref{cor:suk} has base $2$ but a global error factor
+$2^{O(\sqrt{g\log g})}$.  Is there a truly local version of Suk's theorem,
+$\sum_p 2^{-(1+o(1))G(p)}\le1$ with the $o(1)$ depending on $G(p)$ only?
+Conjecture~\ref{conj:binom} would give the base $4$ with the binomial correction.
+\item Fractional halving (Proposition~\ref{prop:frac}) and the doubling lemma of note 345 are
+both open; either would prove Conjecture~\ref{conj:kes}.
 \item For split polygons in the sense of Baek and Balko~\cite{BB25} the analogous localized
 inequality holds for all colourings on at most $6$ vertices (exhaustive) and on random ones
 with up to $8$; we have no proof.
@@ -522,6 +742,9 @@ there is no split $k$-gon (false for an $8$-point pentagon-free set).
 \texttt{code/anycol.py}, \texttt{code/transgen.py}, \texttt{code/lamtest.py}
 (Conjecture~\ref{conj:binom} and numerical checks of Theorem~\ref{thm:cc});
 \texttt{code/startend.py} (Theorem~\ref{thm:se});
+\texttt{code/localbinom\_box.py} (Theorem~\ref{thm:box});
+\texttt{code/blowup\_geo.py} (Theorem~\ref{thm:blowconv});
+\texttt{code/fractional16.py} (Proposition~\ref{prop:frac16});
 \texttt{lean/} (Lemma~\ref{lem:split}, Theorems~\ref{thm:cc} and~\ref{thm:se}).  Outputs are in \texttt{code/*.out}.\par}
 
 \section*{Provenance}
@@ -529,7 +752,10 @@ This work was carried out in the Tarab AI lab; the experiment was designed and
 operated by Z\"uri Bar Yochay.  All mathematical content, proofs and computations
 are due to Claude.  The conjecture, the halving counterexample and Theorem~\ref{thm:dec} come
 from working notes of 17--19 December 2026;
-Theorem~\ref{thm:se} comes from a parallel session's notes of 19 December 2026; the code for this paper was rewritten independently
+Theorem~\ref{thm:se}, the blow-up theorems of Section~\ref{sec:blowup} (except
+Corollary~\ref{cor:suk}) and fractional halving with the certificate of Table~\ref{tab:frac} come
+from a parallel session's notes of 19 December 2026 (note 345 of the project), and were checked
+for this paper by hand and with independent code; the code for this paper was rewritten independently
 for review.  The statements that halving holds for $13$ points for $k=6$, that the
 two-colouring of $H(P)$ exists for every signotope with at most $11$ points, and the unrestricted
 $16$-point run mentioned after Theorem~\ref{thm:hex}, rest on the earlier code only.
@@ -553,6 +779,9 @@ conjecture}, arXiv:2611.29344 (2026).
 European J. Combin. \textbf{112} (2023), 103715.
 \bibitem{Mar19} F.~Mari\'c, \emph{Fast formal proof of the Erd\H{o}s--Szekeres conjecture for convex
 polygons with at most 6 points}, J. Automat. Reason. \textbf{62} (2019), 301--329.
+\bibitem{NY16} S.~Norin and Y.~Yuditsky, \emph{Erd\H{o}s--Szekeres without induction}, Discrete
+Comput. Geom. \textbf{55} (2016), 963--971.
+
 \bibitem{Suk17} A.~Suk, \emph{On the Erd\H{o}s--Szekeres convex polygon problem}, J. Amer. Math.
 Soc. \textbf{30} (2017), 1047--1053.
 \bibitem{SP06} G.~Szekeres and L.~Peters, \emph{Computer solution to the 17-point Erd\H{o}s--Szekeres

@@ -3,9 +3,11 @@
 For a planar point set P let G(p) be the size of the largest convex subset of P through p. The paper proposes the
 localized Erdős–Szekeres conjecture Σ_p 2^(1−G(p)) ≤ 1, which implies the Erdős–Szekeres conjecture. It proves a
 localized cups–caps inequality, Σ_p λ^(c(p)−1)(1−λ)^(d(p)−1) ≤ 1 for every 2-colouring of triples and every λ in [0,1]
-(formalized in Lean), which gives Σ_p 4^(1−G(p)) ≤ 1 unconditionally. It proves the conjecture for
+(formalized in Lean), which gives Σ_p 4^(1−G(p)) ≤ 1 unconditionally. A blow-up argument (from a parallel session,
+checked and included with credit) gives Σ_p C(d_p, ⌊d_p/2⌋) ≤ ES(K+1) − 1 with d_p = K − G(p), so the Erdős–Szekeres
+conjecture is equivalent to a weighted inequality of the same shape, and Σ_p 2^(−G(p)) ≤ 2^(O(√(g log g))), g = max G. It proves the conjecture for
 separated-decomposable sets, verifies it by SAT for every hexagon-free configuration, and gives 16 points with integer
-coordinates, no convex hexagon, that are not the union of two pentagon-free sets (so the halving route fails at k = 6).
+coordinates, no convex hexagon, that are not the union of two pentagon-free sets (so the halving route fails at k = 6); a fractional splitting of them does exist.
 
 - `paper/`: the paper (`paper.tex`, `paper.pdf`) and its `README.md` (sources, additions, checks, prior-work search).
 - `lean/`: Lean 4 + Mathlib formalisation, self-contained Lake project (`cd lean && lake exe cache get && lake build`).
